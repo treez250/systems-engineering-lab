@@ -53,7 +53,7 @@ Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modu
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
-Times are estimates for someone new to the topic, including the challenge and review; each lab also shows the time for every stage. The whole course is about 57 hours. Suggested order: 0 first, then 1 to 12. After module 0, each module stands alone. If you skip one that another builds on, `./lab solution NN --apply` fills it in.
+Times are estimates for someone new to the topic, including the challenge and review; each lab also shows the time for every stage. The whole course is about 96 hours. Suggested order: 0 first, then 1 to 12 (the original study plan plus Tailscale), then 13 to 16 (databases), then 17 to 20. After module 0, each module stands alone. If you skip one that another builds on, `./lab solution NN --apply` fills it in.
 
 ## How every module works
 
@@ -74,7 +74,7 @@ Each finished module becomes one pull request: problem, change, verification, li
 | Path | Contents |
 |---|---|
 | `apps/callhub/` | CallHub: a call-session and webhook platform, standard library only |
-| `modules/` | The Git module and the twelve study guides, labs and reviews; `times.json` holds the time estimates |
+| `modules/` | The Git module and the twenty study guides, labs and reviews (module 13 adds a database field guide); `times.json` holds the time estimates |
 | `labs/` | Experiment harnesses, load generators, fake carrier and webhook receiver |
 | `tests/` | `core/` always passes; `moduleNN/` passes when you finish module NN |
 | `solutions/` | Reference solutions, applied only on request |
