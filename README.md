@@ -87,9 +87,10 @@ Each finished module becomes one pull request: problem, change, verification, li
 
 - **Every number is measured** and comes with its machine, versions and command.
 - **Every lab says what it does not prove.**
-- **No dependencies** in CallHub. Module 4 uses Postgres through Docker and `psql`.
+- **No dependencies** in CallHub. Modules 4 and 15 use PostgreSQL, 16 MongoDB and 17 Redis, each through Docker on its own port. The Python drivers for 16 and 17 are in `labs/requirements-optional.txt` (`./lab venv` installs them in `var/venv`).
 - **Synthetic data only.** No real customers, numbers or people anywhere.
-- **The labs clean up after themselves.** `./lab reset` deletes `var/`. Module 4 ends with `docker compose ... down -v`.
+- **The labs clean up after themselves.** `./lab reset` deletes `var/`. Every Docker stage ends with `docker compose ... down -v`.
+- **Cloud stages are optional** and cost a little while they run. Each one ends by deleting its resource group.
 
 ## My progress
 
