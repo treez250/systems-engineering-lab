@@ -1,6 +1,18 @@
 # Module 11 lab: model three ways to host CallHub, then find what flips the answer
 
-## Stage 1. Read the assumptions
+**Time: about 4 hours in all.** Study guide 35 min, lab 2 h 40 min, challenge 30 min, review 20 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-11-cloud-costs
+```
+
+## Stage 1. Read the assumptions (15 min)
 
 ```bash
 cat labs/11-cost/assumptions.example.json
@@ -12,7 +24,7 @@ For each number, write in your notes: where would a real value come from? (A quo
 
 - [ ] I know the source I would use for every input
 
-## Stage 2. Implement the model
+## Stage 2. Implement the model (1 h)
 
 Open `labs/11-cost/model.py`. Each function's docstring gives its formula exactly. Implement them in order:
 
@@ -40,7 +52,7 @@ cheapest: cloud
 
 - [ ] `ModelTest` passes, and I checked one total by hand
 
-## Stage 3. Find what moves the answer
+## Stage 3. Find what moves the answer (30 min)
 
 Sweep one assumption at a time:
 
@@ -69,7 +81,7 @@ Two things flipped the answer: scale, and how many people owning really needs. S
 
 - [ ] I found at least two assumptions that flip the recommendation
 
-## Stage 4. Write the decision memo
+## Stage 4. Write the decision memo (45 min)
 
 Create `results/11-cloud-costs-memo.md`. One page:
 
@@ -87,7 +99,25 @@ Create `results/11-cloud-costs-memo.md`. One page:
 
 - [ ] The memo states a recommendation and the exact conditions that would change it
 
-## Challenge: the break-even point
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 11
+git status
+git add -A
+git status
+git commit -m "Module 11: hosting cost model and memo"
+git push -u origin module-11-cloud-costs
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (labs/11-cost/model.py, results/11-cloud-costs-memo.md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: the break-even point (30 min)
 
 Implement `breakeven(a, path, low, high, cheaper_then, cheaper_before)` with bisection, to within 1% of the range. Return `None` if the order does not flip inside the range.
 
@@ -99,5 +129,18 @@ print(model.breakeven(a, "workload.peak_rps", 300, 30000, "dedicated", "cloud"))
 ```
 
 With the example numbers, owning starts to pay at roughly 20,000 requests a second at peak, and dedicated never beats cloud in that range. Explain why the crossover is a band rather than a point. (Hint: you cannot buy 0.3 of a server.)
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 11
+git add -A
+git status
+git commit -m "Module 11 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

@@ -342,6 +342,29 @@ def m11() -> Diagram:
     return d
 
 
+def m12() -> Diagram:
+    d = Diagram(330, "Two devices behind home routers: relay first, then a direct path punched through both NATs")
+    d.box("coord", 280, 14, 200, 50, "Coordination server", "keys, addresses, rules")
+    d.box("a", 10, 120, 120, 50, "Laptop A", "192.168.1.10")
+    d.box("nata", 150, 120, 120, 50, "Home router A", "easy NAT", "ext")
+    d.box("natb", 490, 120, 120, 50, "Router B", "easy NAT", "ext")
+    d.box("b", 630, 120, 120, 50, "Phone B", "192.168.4.10")
+    d.box("stun", 10, 220, 150, 50, "STUN servers", "what is my address?")
+    d.box("relay", 300, 250, 160, 56, "Relay (DERP)", "works through any NAT", "hot")
+    d.arrow("coord", "nata", "", "soft", sides=("b", "t"), via=[(330, 92), (210, 92)])
+    d.arrow("coord", "natb", "", "soft", sides=("b", "t"), via=[(430, 92), (550, 92)])
+    d.text(332, 88, "control plane", "dg-s")
+    d.arrow("a", "nata")
+    d.arrow("nata", "natb", "direct: both ping at once", "bad", label_xy=(380, 136))
+    d.arrow("natb", "nata", "", "bad", sides=("l", "r"), via=[(380, 160)])
+    d.arrow("b", "natb", "", sides=("l", "r"))
+    d.arrow("nata", "relay", "", sides=("b", "l"), via=[(210, 278)])
+    d.arrow("relay", "natb", "until direct works", sides=("r", "b"), via=[(550, 278)], label_xy=(560, 300))
+    d.arrow("a", "stun", "", "soft", sides=("b", "t"))
+    d.text(10, 322, "Easy + easy goes direct. Easy + hard and hard + hard stay on the relay: 14 ms slower here.")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -355,6 +378,7 @@ DIAGRAMS = {
     "modules/09-capacity/diagram.svg": m09,
     "modules/10-boring-stack/diagram.svg": m10,
     "modules/11-cloud-costs/diagram.svg": m11,
+    "modules/12-tailscale/diagram.svg": m12,
 }
 
 

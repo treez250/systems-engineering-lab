@@ -1,4 +1,4 @@
-# Module 8 review
+# Module 8 review (25 min)
 
 ## Cheat sheet
 

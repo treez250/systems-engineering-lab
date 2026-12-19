@@ -1,7 +1,7 @@
 # Module 2. A modular monolith with boundaries you can enforce
 
 Inspired by Shopify's public writing on deconstructing its monolith.
-Time: 3 to 5 hours. You build: a boundary checker, and the fix for the violations it finds. Challenge: a new module that only listens to events.
+Time: about 4 hours in all (study guide 40 min, lab 2 h 5 min, challenge 1 h, review 25 min). You build: a boundary checker, and the fix for the violations it finds. Challenge: a new module that only listens to events.
 
 ![Module boundaries](diagram.svg)
 

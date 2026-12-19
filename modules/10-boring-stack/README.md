@@ -1,7 +1,7 @@
 # Module 10. A boring stack you can run, explain and restore
 
 Inspired by Zerodha's public writing on keeping a lean, simple technology stack.
-Time: 3 to 5 hours. You build: consistent online backups, a restore that proves itself, a timed restore drill, and an operations document that justifies every dependency. Challenge: backup freshness monitoring.
+Time: about 4 and a half hours in all (study guide 35 min, lab 2 h 50 min, challenge 30 min, review 25 min). You build: consistent online backups, a restore that proves itself, a timed restore drill, and an operations document that justifies every dependency. Challenge: backup freshness monitoring.
 
 ![Backups you have proven](diagram.svg)
 

@@ -20,6 +20,8 @@ from markdown import Renderer  # noqa: E402
 GITHUB = "https://github.com/treez250/systems-engineering-lab/blob/main/"
 
 MODULES = [
+    ("00", "00-git", "Git: save every project, one module at a time", "Pro Git", "",
+     "Your first branch, commit and pull request", "Do this one first"),
     ("01", "01-api-design", "API design that survives retries", "Stripe", "4 to 6 hours",
      "Idempotency keys, date-based versions", "20 racing retries, 1 call"),
     ("02", "02-modular-monolith", "A modular monolith with enforced boundaries", "Shopify", "3 to 5 hours",
@@ -42,7 +44,13 @@ MODULES = [
      "Verified backups and a timed restore drill", "A damaged backup is refused"),
     ("11", "11-cloud-costs", "Cloud, rented or owned: when the answer flips", "37signals", "3 to 4 hours",
      "A cost model and a decision memo", "Flips near 20,000 peak req/s"),
+    ("12", "12-tailscale", "Reaching any device: NAT traversal and identity-based access", "Tailscale", "",
+     "Relay first, then a direct path through two NATs", "Direct in 384 ms, relay as fallback"),
 ]
+sys.path.insert(0, str(ROOT / "tools"))
+import timing  # noqa: E402
+TIMES = timing.load()
+MODULES = [(k, slug, title, by, timing.about(timing.total(TIMES[k])), build, proof) for k, slug, title, by, _h, build, proof in MODULES]
 DOCS = [("README.md", "", "Study"), ("lab.md", "-lab", "Lab"), ("review.md", "-review", "Review"), ("solution.md", "-solution", "Solution")]
 SLUG_TO_KEY = {slug: key for key, slug, *_ in MODULES}
 
@@ -313,25 +321,26 @@ def build() -> str:
                   for k, _s, title, *_ in MODULES)
     cards = "".join(
         f'<a class="mod" href="#m{k}" data-progress="{k}"><div class="n">{int(k)}</div>'
-        f'<div><div class="t">{e(title)}</div><div class="by">Inspired by {e(by)}. {e(hours)}.</div></div>'
+        f'<div><div class="t">{e(title)}</div><div class="by">{"Read this first. " if k == "00" else "Inspired by " + e(by) + ". "}{e(hours[0].upper() + hours[1:])}.</div></div>'
         f'<div class="side"><div class="proof">{e(proof)}</div><div class="build">{e(build)}</div></div>'
         f'<div class="pg"><div class="bar"><i></i></div><div class="prog"></div></div></a>'
         for k, _s, title, by, hours, build, proof in MODULES)
     views = []
     for k, slug, title, by, hours, build_, proof in MODULES:
         docs = render_module(k, slug)
-        tabs = "".join(f'<a href="#m{k}{suffix}" data-tab="{label.lower()}">{label}</a>' for _f, suffix, label in DOCS)
+        names = {"Solution": "Fixes"} if k == "00" else {}
+        tabs = "".join(f'<a href="#m{k}{suffix}" data-tab="{label.lower()}">{names.get(label, label)}</a>' for _f, suffix, label in DOCS)
         panes = []
         for _f, suffix, label in DOCS:
             body = docs[suffix]
-            if label == "Solution":
+            if label == "Solution" and k != "00":
                 body = (f'<div class="reveal" data-key="{k}"><p>Spoilers. Try the lab and the challenge first.</p>'
                         f'<button type="button">Show the reference solution</button></div><div hidden>{body}</div>')
             panes.append(f'<div class="pane doc" data-tab="{label.lower()}">{body}</div>')
         views.append(
             f'<section class="view" id="m{k}" data-title="{e(title)}">'
-            f'<div class="band mhead"><div style="max-width:1240px;margin:auto"><div class="kicker">Module {int(k)} of 11</div>'
-            f'<h1>{e(title)}</h1><div class="meta">Inspired by {e(by)}. {e(hours)}. You build: {e(build_[0].lower() + build_[1:])}.</div>'
+            f'<div class="band mhead"><div style="max-width:1240px;margin:auto"><div class="kicker">{"Start here" if k == "00" else f"Module {int(k)} of 12"}</div>'
+            f'<h1>{e(title)}</h1><div class="meta">{"" if k == "00" else "Inspired by " + e(by) + ". "}Time: {e(hours)}. You build: {e(build_[0].lower() + build_[1:])}.</div>'
             f'<nav class="tabs">{tabs}</nav></div></div>'
             f'<div class="layout"><div>{"".join(panes)}</div><aside><h4>Modules</h4>{nav}</aside></div></section>')
     overview = svg_inline(ROOT / "docs" / "architecture" / "callhub.svg")
@@ -339,31 +348,31 @@ def build() -> str:
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Systems engineering lab</title>
-<meta name="claude:search" content="A course website for a hands-on systems engineering workshop: eleven modules on API design, module boundaries, latency, Postgres, SLOs, chaos engineering, incidents, migrations, capacity, backups and hosting costs. Readers move between modules and tabs, tick lab steps that are remembered in the browser, flip flashcards, try two calculators and reveal reference solutions. Dark blue bands, white panels and magenta accents, like an online textbook.">
+<meta name="claude:search" content="A course website for a hands-on systems engineering workshop: a Git starter plus twelve modules on API design, module boundaries, latency, Postgres, SLOs, chaos engineering, incidents, migrations, capacity, backups, hosting costs and NAT traversal. Readers move between modules and tabs, tick lab steps that are remembered in the browser, flip flashcards, try two calculators and reveal reference solutions. Dark blue bands, white panels and magenta accents, like an online textbook.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
 <style>{CSS}</style>{STACK}</head><body>
 <header class="top"><a class="brand" href="#home">Systems engineering lab</a><span class="pill" id="done-pill"></span></header>
 <section class="view" id="home">
 <div class="band"><div class="hero"><div><h1>Systems engineering lab</h1>
-<p>Eleven hands-on modules on keeping systems correct, fast and recoverable. In each one you read the idea, break a small call-session platform on purpose, fix it, and prove the fix with numbers.</p>
-<a class="cta" href="#m01">Start with module 1</a></div>{overview}</div></div>
+<p>Twelve hands-on modules on keeping systems correct, fast, reachable and recoverable. In each one you read the idea, break a small call-session platform on purpose, fix it, prove the fix with numbers, and save it to Git.</p>
+<a class="cta" href="#m00">Start with Git</a></div>{overview}</div></div>
 <div class="wrap"><h2 style="margin-top:0">How every module works</h2>
 <div class="steps"><div><b>Read</b><span>The problem as a story, the vocabulary, the mechanism, what it costs.</span></div>
 <div><b>Break</b><span>Run the baseline, then trigger the failure on purpose.</span></div>
 <div><b>Fix</b><span>Implement the change. The checks name each rule you must meet.</span></div>
-<div><b>Prove</b><span>Measure again, explain the numbers, say what they do not prove.</span></div></div>
-<h2>The modules</h2><p>Each stands alone. The proofs are the reference solution's measurements on the author's laptop; yours will differ.</p>
+<div><b>Prove</b><span>Measure again, explain the numbers, say what they do not prove. Then commit, push and open a pull request.</span></div></div>
+<h2>The modules</h2><p>Start with module 0 (Git). After that each module stands alone. Times are estimates for someone new to the topic; each lab also shows the time for every stage. The proofs are the reference solution's measurements on the author's laptop; yours will differ.</p>
 <div class="mods">{cards}</div>
 <h2>Start in one minute</h2><p>Python 3.11 or newer. Nothing to install.</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code>./lab doctor
 ./lab setup
 ./lab serve
-./lab check 01</code></pre></div>
+./lab check 00</code></pre></div>
 <h2>Ground rules</h2><ul><li>Every number is measured, with its machine, versions and command.</li>
 <li>Every lab says what it does not prove.</li><li>CallHub uses only the Python standard library.</li>
 <li>Synthetic data only. No real customers, numbers or people.</li><li>Labs clean up after themselves: <code>./lab reset</code>.</li></ul></div>
-<footer class="wrap">Inspired by public engineering writing from Stripe, Shopify, Figma, Google, Netflix, Cloudflare, Discord, WhatsApp, Zerodha and 37signals, and by Jeff Dean's latency numbers. Not affiliated with any of them. All code, exercises and numbers are original. Lab progress is saved in this browser only.</footer>
+<footer class="wrap">Inspired by public engineering writing from Stripe, Shopify, Figma, Google, Netflix, Cloudflare, Discord, WhatsApp, Zerodha, 37signals and Tailscale, and by Jeff Dean's latency numbers. Not affiliated with any of them. All code, exercises and numbers are original. Lab progress is saved in this browser only.</footer>
 </section>
 {"".join(views)}
 <script>const MODULE_KEYS = {keys};</script>

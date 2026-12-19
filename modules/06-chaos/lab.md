@@ -2,7 +2,19 @@
 
 The experiment runner starts a fake carrier, a fake customer receiver, and CallHub as a real child process it can kill. You do not need to run CallHub yourself.
 
-## Stage 1. Run the baseline
+**Time: about 6 hours in all.** Study guide 50 min, lab 3 h 20 min, challenge 1 h 15 min, review 30 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-06-chaos
+```
+
+## Stage 1. Run the baseline (15 min)
 
 ```bash
 python3 labs/06-chaos/experiment.py --list
@@ -30,7 +42,7 @@ The API stays fast because the dialer works in the background. Notice the cost a
 
 - [ ] I can explain why the API stayed fast while the carrier was slow
 
-## Stage 2. Trigger the problems
+## Stage 2. Trigger the problems (25 min)
 
 ```bash
 python3 labs/06-chaos/experiment.py carrier-hangs
@@ -78,7 +90,7 @@ In `/metrics`, `dialer_last_tick` stops moving. In the thread dump, the `dialer`
 
 - [ ] I can say, for each failed experiment, the one missing defense
 
-## Stage 3. Implement the defenses
+## Stage 3. Implement the defenses (2 h)
 
 **1. Timeout and idempotency key.** In `apps/callhub/callhub/calls/provider.py`, change `make_provider()` so the HTTP carrier client gets `timeout_seconds=2.0` and `send_idempotency_key=True`. Two words of code; the most important change in this module.
 
@@ -100,7 +112,7 @@ Use the injected `clock`, never `time.monotonic()` directly, so the tests can mo
 
 - [ ] `test_resilience.py` passes
 
-## Stage 4. Measure and explain
+## Stage 4. Measure and explain (30 min)
 
 ```bash
 python3 labs/06-chaos/experiment.py carrier-hangs
@@ -135,7 +147,25 @@ Answer in `results/06-chaos.md`:
 
 - [ ] `results/06-chaos.md` has the before and after numbers for all four experiments
 
-## Challenge: polite retries, and a receiver that counts once
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 06
+git status
+git add -A
+git status
+git commit -m "Module 6: timeouts, retries and a circuit breaker"
+git push -u origin module-06-chaos
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (platform/resilience.py, calls/provider.py, results/06-chaos/ and results/06-chaos.md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: polite retries, and a receiver that counts once (1 h 15 min)
 
 Less help. Two experiments still fail:
 
@@ -160,5 +190,18 @@ python3 labs/06-chaos/experiment.py receiver-outage
 Target, from the reference solution: 6.8 attempts per event during the outage, at most 8 requests in the busiest second after recovery, and 6 of 6 completed calls counted once.
 
 Then explain: the crash still delivered one event twice. Why is that correct, and whose job is it to cope?
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 06
+git add -A
+git status
+git commit -m "Module 6 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

@@ -1,7 +1,7 @@
 # Module 1. API design that survives retries
 
 Inspired by Stripe's public engineering writing on idempotency and API design.
-Time: 4 to 6 hours. You build: idempotent call creation. Challenge: date-based API versions.
+Time: about 5 hours in all (study guide 50 min, lab 2 h 40 min, challenge 1 h, review 30 min). You build: idempotent call creation. Challenge: date-based API versions.
 
 ![Idempotency keys: one operation per key](diagram.svg)
 

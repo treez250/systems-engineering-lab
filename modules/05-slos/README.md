@@ -1,7 +1,7 @@
 # Module 5. SLOs, error budgets, and alerts worth waking up for
 
 Inspired by Google's Site Reliability Engineering books.
-Time: 3 to 5 hours. You build: an SLO calculator, multiwindow burn-rate alerts and a reliability report. Challenge: an SLO for webhook delivery.
+Time: about 4 hours in all (study guide 40 min, lab 2 h 20 min, challenge 45 min, review 25 min). You build: an SLO calculator, multiwindow burn-rate alerts and a reliability report. Challenge: an SLO for webhook delivery.
 
 ![From requests to a page](diagram.svg)
 

@@ -41,5 +41,14 @@ class RoutingTest(unittest.TestCase):
             self.assertIn("JSONDecodeError", table.last_error)
 
 
+class IdTest(unittest.TestCase):
+    def test_ids_made_in_the_same_millisecond_still_sort_in_order(self):
+        from callhub.platform.ids import new_id
+        ids = [new_id("cs") for _ in range(5000)]
+        self.assertEqual(ids, sorted(ids))
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertEqual(len(ids[0]), len("cs_") + 22)
+
+
 if __name__ == "__main__":
     unittest.main()

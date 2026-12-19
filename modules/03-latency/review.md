@@ -1,4 +1,4 @@
-# Module 3 review
+# Module 3 review (25 min)
 
 ## Cheat sheet
 

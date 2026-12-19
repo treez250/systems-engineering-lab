@@ -1,4 +1,4 @@
-# Module 1 review
+# Module 1 review (30 min)
 
 ## Cheat sheet
 

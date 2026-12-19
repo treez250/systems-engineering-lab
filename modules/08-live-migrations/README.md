@@ -1,7 +1,7 @@
 # Module 8. Live migrations: change the shape of data while it is being written
 
 Inspired by Discord's public writing on migrating trillions of messages to a new database.
-Time: 4 to 6 hours. You build: an expand and contract migration with dual writes, a resumable backfill and verification, done while traffic keeps writing. Challenge: chunked checksums to find exactly where two copies differ.
+Time: about 4 and a half hours in all (study guide 40 min, lab 2 h 45 min, challenge 40 min, review 25 min). You build: an expand and contract migration with dual writes, a resumable backfill and verification, done while traffic keeps writing. Challenge: chunked checksums to find exactly where two copies differ.
 
 ![Expand and contract](diagram.svg)
 

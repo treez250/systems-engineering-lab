@@ -2,7 +2,19 @@
 
 Three terminals. Terminal 1 runs CallHub. Terminal 2 runs traffic. Terminal 3 is you, on call.
 
-## Stage 1. Run the baseline
+**Time: about 5 hours in all.** Study guide 45 min, lab 3 h, challenge 1 h, review 30 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-07-incidents
+```
+
+## Stage 1. Run the baseline (20 min)
 
 Terminal 1:
 
@@ -37,7 +49,7 @@ python3 labs/07-incident/deploy.py --history
 
 - [ ] I know the normal request rate and p99 on my machine
 
-## Stage 2. Trigger the incident
+## Stage 2. Trigger the incident (30 min)
 
 Terminal 3, the "harmless" change:
 
@@ -83,7 +95,7 @@ Each extra character roughly doubles the time.
 - [ ] I mitigated before I had proven the cause, and I can explain why that order is right
 - [ ] I measured the regex on its own and saw the doubling
 
-## Stage 3. Write the postmortem, then prevent a repeat
+## Stage 3. Write the postmortem, then prevent a repeat (1 h 30 min)
 
 **The postmortem.** Copy `docs/incidents/TEMPLATE.md` to `docs/incidents/<today>-routing-regex.md`. Use `results/07-incident/timeline.csv` and `var/deploys.log` for the timeline. Every timeline line names its evidence. Separate proven, likely and unknown.
 
@@ -107,7 +119,7 @@ Each extra character roughly doubles the time.
 
 - [ ] `test_validation.py` passes
 
-## Stage 4. Measure and explain
+## Stage 4. Measure and explain (30 min)
 
 Run the incident again with your fix in place:
 
@@ -133,7 +145,25 @@ Answer in your postmortem's corrective actions:
 
 - [ ] Postmortem written with timeline, impact, contributing factors and corrective actions
 
-## Challenge: reconstruct a past incident
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 07
+git status
+git add -A
+git status
+git commit -m "Module 7: routing config validation and postmortem"
+git push -u origin module-07-incidents
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (routing/validate.py, routing/rules.py, your postmortem in docs/incidents/, results/07-incident/) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: reconstruct a past incident (1 h)
 
 Less help. `labs/07-incident/past-incident/data/` holds the evidence from a different outage on 2026-03-06: call records, metrics snapshots, the deploy log, support tickets and the on-call log. The API was green throughout.
 
@@ -146,5 +176,18 @@ Fill in `labs/07-incident/past-incident/answers.json`:
 - `did_the_1355_deploy_cause_it` (true or false)
 
 The tests work out the answers from the data themselves and compare. Then write the postmortem for it, in `docs/incidents/2026-03-06-dialer-stuck.md`. Pay special attention to what the 13:55 deploy did, and did not, do.
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 07
+git add -A
+git status
+git commit -m "Module 7 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

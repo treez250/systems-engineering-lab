@@ -1,7 +1,7 @@
 # Module 4. Postgres performance: plans, indexes and their price
 
 Inspired by Figma's public writing on scaling its Postgres databases.
-Time: 4 to 6 hours. You build: four indexes that serve five real queries, with before-and-after plans and the write cost. Challenge: keyset pagination.
+Time: about 4 and a half hours in all (study guide 45 min, lab 2 h 30 min, challenge 45 min, review 25 min). You build: four indexes that serve five real queries, with before-and-after plans and the write cost. Challenge: keyset pagination.
 
 ![Indexes](diagram.svg)
 

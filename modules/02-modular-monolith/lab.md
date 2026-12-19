@@ -1,6 +1,18 @@
 # Module 2 lab: find the boundary violations, then remove them
 
-## Stage 1. Run the baseline
+**Time: about 4 hours in all.** Study guide 40 min, lab 2 h 5 min, challenge 1 h, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-02-modular-monolith
+```
+
+## Stage 1. Run the baseline (10 min)
 
 ```bash
 python3 tools/archcheck.py
@@ -26,7 +38,7 @@ grep -rn "^from \.\." apps/callhub/callhub/calls apps/callhub/callhub/billing
 
 - [ ] I can say, for each module, which modules it may import
 
-## Stage 2. Trigger the problem
+## Stage 2. Trigger the problem (10 min)
 
 ```bash
 ./lab check 02
@@ -36,7 +48,7 @@ The checker tests use a small fake package (`shop`) with four planted violations
 
 - [ ] I read the four planted violations in `tests/module02/test_boundaries.py` and know why each is wrong
 
-## Stage 3. Implement the checker, then fix CallHub
+## Stage 3. Implement the checker, then fix CallHub (1 h 15 min)
 
 **Part A: the checker.** Open `tools/archcheck.py`. `imports_in()` is done: it gives `(line, "callhub.calls.store")` for every import, with relative imports resolved. Write `find_violations()`:
 
@@ -71,7 +83,7 @@ calls/service.py:10: forbidden: callhub.billing.public (calls may not depend on 
 
 - [ ] `python3 tools/archcheck.py` prints `0 boundary violation(s)` for the right reason
 
-## Stage 4. Measure and explain
+## Stage 4. Measure and explain (20 min)
 
 ```bash
 ./lab check 02
@@ -91,7 +103,25 @@ Try to break it on purpose. Add `from ..calls import store` to any file in `tena
 - [ ] The checker caught the planted import, and I removed it
 - [ ] I wrote `results/02-modular-monolith.md`
 
-## Challenge: an analytics module that only listens
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 02
+git status
+git add -A
+git status
+git commit -m "Module 2: enforced module boundaries"
+git push -u origin module-02-modular-monolith
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (tools/archcheck.py, the calls and billing modules, results/02-modular-monolith.md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: an analytics module that only listens (1 h)
 
 Less help. Tests: `tests/module02/test_analytics_challenge.py`.
 
@@ -108,5 +138,18 @@ Rules:
 - It owns its own table, created in a new migration file (`migrations/0002_analytics.sql`).
 
 Then write one paragraph: what would you change to move analytics into a separate service, and what new failures would that bring?
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 02
+git add -A
+git status
+git commit -m "Module 2 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

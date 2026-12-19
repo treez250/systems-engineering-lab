@@ -1,6 +1,18 @@
 # Module 10 lab: prove you can get the data back
 
-## Stage 1. Run the baseline
+**Time: about 4 and a half hours in all.** Study guide 35 min, lab 2 h 50 min, challenge 30 min, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-10-boring-stack
+```
+
+## Stage 1. Run the baseline (15 min)
 
 Count what CallHub depends on:
 
@@ -29,7 +41,7 @@ You copied `callhub.db`, but recent writes may still sit in `callhub.db-wal`. A 
 
 - [ ] I can say why `cp callhub.db` is not a safe backup while CallHub runs
 
-## Stage 2. Write the operations document
+## Stage 2. Write the operations document (40 min)
 
 Before writing code, write down what you would need at 3 a.m. Open `docs/operations.md` (the template is there) and fill in:
 
@@ -42,7 +54,7 @@ You will fill in the measured RPO and RTO in stage 4.
 
 - [ ] `docs/operations.md` describes every component and how to bring CallHub up from nothing
 
-## Stage 3. Implement backup and restore
+## Stage 3. Implement backup and restore (1 h 15 min)
 
 **`tools/backup.py`, `backup(db_path, dest_dir)`:**
 
@@ -63,7 +75,7 @@ You will fill in the measured RPO and RTO in stage 4.
 
 - [ ] `BackupRestoreTest` passes, including the damaged-backup and stale-WAL tests
 
-## Stage 4. Drill and measure
+## Stage 4. Drill and measure (30 min)
 
 ```bash
 python3 labs/10-boring-stack/drill.py
@@ -109,10 +121,41 @@ Answer in `results/10-boring-stack.md`:
 
 - [ ] `results/10-restore-drill.md` exists and `docs/operations.md` has measured RPO and RTO
 
-## Challenge: know when backups stop
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 10
+git status
+git add -A
+git status
+git commit -m "Module 10: verified backups and restore drill"
+git push -u origin module-10-boring-stack
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (tools/backup.py, tools/restore.py, docs/operations.md, results/) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: know when backups stop (30 min)
 
 A backup job that silently stopped three weeks ago is the most common way to lose data.
 
 Implement `newest_backup_age_hours(dest_dir, now=None)`: the age of the newest manifest's `created_at`, in hours, or `None` if there is none. Then write a small script that exits non-zero when the newest backup is older than your RPO, suitable for a cron job or a monitor. Explain where its alert should go, and what should happen if the monitor itself stops running.
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 10
+git add -A
+git status
+git commit -m "Module 10 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

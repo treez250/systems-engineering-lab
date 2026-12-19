@@ -3,7 +3,19 @@
 You will see a retry create duplicate calls, fix it, and prove the fix.
 Use two terminals. Terminal 1 runs CallHub. Terminal 2 runs everything else.
 
-## Stage 1. Run the baseline
+**Time: about 5 hours in all.** Study guide 50 min, lab 2 h 40 min, challenge 1 h, review 30 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-01-api-design
+```
+
+## Stage 1. Run the baseline (15 min)
 
 Terminal 1:
 
@@ -40,7 +52,7 @@ You get `400 parameter_unknown` with `"param": "tenant_id"`. The tenant always c
 - [ ] I created a call and watched it move from queued to ringing
 - [ ] I saw the error shape: type, code, param, message, request_id
 
-## Stage 2. Trigger the problem
+## Stage 2. Trigger the problem (15 min)
 
 Send 20 identical requests at once, all with the same `Idempotency-Key`:
 
@@ -82,7 +94,7 @@ About half the checks fail. Each test name states one rule, such as
 - [ ] race.py showed 20 call sessions for one key
 - [ ] lost_response.py showed 2 call sessions for one key
 
-## Stage 3. Implement idempotency
+## Stage 3. Implement idempotency (1 h 30 min)
 
 Open `apps/callhub/callhub/platform/idempotency.py`. Read the contract at the top. Replace the body of `run()`. Keep its signature.
 
@@ -111,7 +123,7 @@ Stuck for more than 30 minutes? Compare with the reference: `./lab solution 01`.
 
 - [ ] Every test in `test_idempotency.py` passes
 
-## Stage 4. Measure and explain
+## Stage 4. Measure and explain (30 min)
 
 Restart CallHub (Ctrl-C, then `./lab serve`) so it runs your code. Then:
 
@@ -154,7 +166,25 @@ Explain, in your results file:
 - [ ] race.py and lost_response.py both say SAFE
 - [ ] I wrote `results/01-api-design.md` with the outputs and the three answers
 
-## Challenge: version the API by date
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 01
+git status
+git add -A
+git status
+git commit -m "Module 1: idempotent call creation"
+git push -u origin module-01-api-design
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (platform/idempotency.py, results/01-api-design.md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: version the API by date (1 h)
 
 Less help this time. The tests are in `tests/module01/test_versions_challenge.py`.
 
@@ -172,5 +202,18 @@ Work in `apps/callhub/callhub/calls/versions.py`. One design hint: write each br
 Then answer in your write-up: webhook payloads also contain call sessions. Which version should they use, and how would a customer upgrade?
 
 - [ ] `./lab check 01` passes completely
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 01
+git add -A
+git status
+git commit -m "Module 1 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

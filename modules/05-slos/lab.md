@@ -1,6 +1,18 @@
 # Module 5 lab: define "working", then alert only when it is not
 
-## Stage 1. Build the calculator
+**Time: about 4 hours in all.** Study guide 40 min, lab 2 h 20 min, challenge 45 min, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-05-slos
+```
+
+## Stage 1. Build the calculator (45 min)
 
 Open `labs/05-slo/slo.py`. Implement, in this order: `availability`, `latency`, `error_budget`, `burn_rate`, then `firing_alerts`. Every docstring has a worked example. Check as you go:
 
@@ -12,7 +24,7 @@ For `firing_alerts`: each window covers events with `now - window * time_scale <
 
 - [ ] `SliTest` and `AlertTest` pass
 
-## Stage 2. Run healthy traffic
+## Stage 2. Run healthy traffic (20 min)
 
 Terminal 1:
 
@@ -38,7 +50,7 @@ python3 labs/05-slo/report.py --time-scale 0.0166667
 
 - [ ] Healthy traffic: 100% available, no alerts
 
-## Stage 3. Trigger the problem
+## Stage 3. Trigger the problem (20 min)
 
 Stop CallHub (Ctrl-C). Start it with a fault: 10% of API requests fail with 500.
 
@@ -73,7 +85,7 @@ Try a fault run of only 40 seconds. The fast-burn page should NOT fire: its long
 
 - [ ] I saw the fast-burn page fire, and saw it not fire for a shorter fault
 
-## Stage 4. Write it down and explain
+## Stage 4. Write it down and explain (45 min)
 
 Create `docs/slo.md` from the template already there. Fill in:
 
@@ -100,12 +112,43 @@ Answer in `results/05-slos.md`:
 
 When you finish: `./lab reset` deletes the log (about 40 MB after this lab).
 
-## Challenge: an SLO for webhook delivery
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 05
+git status
+git add -A
+git status
+git commit -m "Module 5: SLOs and burn-rate alerts"
+git push -u origin module-05-slos
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (labs/05-slo/slo.py, docs/slo.md, docs/runbooks/high-error-rate.md, results/) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: an SLO for webhook delivery (45 min)
 
 Customers care whether events arrive, not whether CallHub's API answered.
 
 Implement `delivery_sli(rows, threshold_seconds, now)`: "99% of webhook events are delivered within 60 seconds". The rules for undelivered rows are in the docstring. The report already calls it for the last section.
 
 Then make it move: start the receiver with `./lab receiver --port 8090`, point CallHub at it (`POST /v1/webhook-endpoint` with `{"url": "http://127.0.0.1:8090/hooks"}`), take the receiver down with `curl -X POST localhost:8090/admin/mode -d '{"down": true}'`, generate traffic, and watch the delivery SLI fall while the API SLI stays at 100%.
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 05
+git add -A
+git status
+git commit -m "Module 5 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

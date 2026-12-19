@@ -1,7 +1,7 @@
 # Module 3. Latency: measure before you guess
 
 Inspired by Jeff Dean's "latency numbers every programmer should know" and his paper with Luiz Barroso, "The Tail at Scale".
-Time: 3 to 5 hours. You build: percentile math, a measurement of CallHub, and one change the numbers justify. Challenge: tail latency under fan-out, and hedged requests.
+Time: about 4 hours in all (study guide 40 min, lab 2 h 25 min, challenge 45 min, review 25 min). You build: percentile math, a measurement of CallHub, and one change the numbers justify. Challenge: tail latency under fan-out, and hedged requests.
 
 ![Where the time goes](diagram.svg)
 

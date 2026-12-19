@@ -1,7 +1,7 @@
 # Module 11. Cloud, rented or owned: a cost model that tells you when it flips
 
 Inspired by 37signals' public writing on leaving the cloud.
-Time: 3 to 4 hours. You build: a cost model with every assumption written down, sweeps that show what moves the answer, and a decision memo. Challenge: find the break-even point.
+Time: about 4 hours in all (study guide 35 min, lab 2 h 40 min, challenge 30 min, review 20 min). You build: a cost model with every assumption written down, sweeps that show what moves the answer, and a decision memo. Challenge: find the break-even point.
 
 ![Monthly cost for the example assumptions](diagram.svg)
 

@@ -1,6 +1,18 @@
 # Module 8 lab: migrate 200,000 rows while CallHub keeps writing
 
-## Stage 1. Run the baseline
+**Time: about 4 and a half hours in all.** Study guide 40 min, lab 2 h 45 min, challenge 40 min, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-08-live-migrations
+```
+
+## Stage 1. Run the baseline (10 min)
 
 ```bash
 ./lab reset
@@ -22,7 +34,7 @@ Everything fails: the columns do not exist yet.
 
 - [ ] I can say which step of expand and contract I am in, and what rollback would cost there
 
-## Stage 2. Expand and dual write
+## Stage 2. Expand and dual write (40 min)
 
 **Step 1, expand.** Create `apps/callhub/callhub/migrations/0008_destination_columns.sql`:
 
@@ -48,7 +60,7 @@ CALLHUB_DEST_WRITE=both ./lab serve
 
 - [ ] `test_new_columns_are_nullable` and `test_dual_write_fills_both_shapes` pass
 
-## Stage 3. Backfill under live traffic
+## Stage 3. Backfill under live traffic (1 h 15 min)
 
 Implement in `labs/08-migration/backfill.py`: `parse_destination`, `compose_destination`, `backfill_batch` and `verify`. The rules are in the docstrings. The most important one: update only rows `WHERE destination_type IS NULL`, so live writes are never overwritten and a re-run is harmless.
 
@@ -85,7 +97,7 @@ Now crash it on purpose. Reset the checkpoint, start the backfill, and press Ctr
 
 - [ ] Verify says `"ok": true`, and I saw the backfill resume after a crash
 
-## Stage 4. Switch reads, then think about contracting
+## Stage 4. Switch reads, then think about contracting (30 min)
 
 **Step 5, switch reads.** Restart CallHub reading from the new columns:
 
@@ -124,7 +136,25 @@ Answer in `results/08-live-migrations.md`:
 
 When you finish: `./lab reset` frees the space the 200,000 rows use.
 
-## Challenge: find the bad chunk
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 08
+git status
+git add -A
+git status
+git commit -m "Module 8: live destination migration"
+git push -u origin module-08-live-migrations
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (the new migration file, calls/store.py, labs/08-migration/backfill.py, results/) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: find the bad chunk (40 min)
 
 Implement `chunk_checksums(conn, chunk_size)`: split rows into rowid-ordered chunks, and for each chunk hash the old destinations and the composed new ones. Equal hashes mean that chunk matches.
 
@@ -135,5 +165,18 @@ sqlite3 var/callhub.db "UPDATE call_sessions SET destination_value = destination
 ```
 
 Write a short script that prints only the mismatched chunks. Explain why two databases on two continents can compare millions of rows by exchanging a few hundred hashes, and what the chunk size trades off.
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 08
+git add -A
+git status
+git commit -m "Module 8 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

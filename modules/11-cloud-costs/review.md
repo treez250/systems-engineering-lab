@@ -1,4 +1,4 @@
-# Module 11 review
+# Module 11 review (20 min)
 
 ## Cheat sheet
 

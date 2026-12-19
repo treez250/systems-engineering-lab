@@ -1,4 +1,4 @@
-# Module 10 review
+# Module 10 review (25 min)
 
 ## Cheat sheet
 

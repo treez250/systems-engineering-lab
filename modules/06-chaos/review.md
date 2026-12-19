@@ -1,4 +1,4 @@
-# Module 6 review
+# Module 6 review (30 min)
 
 ## Cheat sheet
 

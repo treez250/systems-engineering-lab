@@ -1,6 +1,18 @@
 # Module 3 lab: find where the time goes, and fix the biggest part
 
-## Stage 1. Build the stopwatch math, then run the baseline
+**Time: about 4 hours in all.** Study guide 40 min, lab 2 h 25 min, challenge 45 min, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-03-latency
+```
+
+## Stage 1. Build the stopwatch math, then run the baseline (30 min)
 
 The benchmark needs percentiles. Write them first.
 
@@ -38,7 +50,7 @@ Your numbers will differ. The gaps between rows matter more than the rows.
 
 - [ ] `results/03-latency.json` exists, with your machine described in it
 
-## Stage 2. Find the problem
+## Stage 2. Find the problem (20 min)
 
 Look at three rows together:
 
@@ -66,7 +78,7 @@ On the author's laptop: about 400 us. A query on an already-open connection: und
 
 - [ ] I can say, with a number, what most of a `/healthz` request is spent on
 
-## Stage 3. Implement one change
+## Stage 3. Implement one change (45 min)
 
 Make `Database` keep idle connections and hand them out again.
 
@@ -83,7 +95,7 @@ The tests in `test_connection_reuse.py` check three things: 100 requests open at
 
 - [ ] `test_connection_reuse.py` passes, and `./lab test` still passes
 
-## Stage 4. Measure and explain
+## Stage 4. Measure and explain (40 min)
 
 ```bash
 python3 labs/03-latency/bench.py --quick --save
@@ -129,7 +141,25 @@ Answer in your results file:
 
 - [ ] I wrote `results/03-latency.md` with before and after numbers, the machine, and the three answers
 
-## Challenge: the tail under fan-out
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 03
+git status
+git add -A
+git status
+git commit -m "Module 3: percentiles and connection reuse"
+git push -u origin module-03-latency
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (labs/03-latency/stats.py, platform/db.py, results/03-latency.json and .md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: the tail under fan-out (45 min)
 
 Tests: `tests/module03/test_tail_challenge.py`. Implement `labs/03-latency/tail.py`:
 
@@ -137,5 +167,18 @@ Tests: `tests/module03/test_tail_challenge.py`. Implement `labs/03-latency/tail.
 - `simulate_fanout(n, trials, draw, rng, hedge_after_ms=None)`: each request waits for the slowest of n backends. With hedging, a backend that has not answered by `hedge_after_ms` gets a second copy sent at that moment.
 
 Then use it: backends answer in 10 ms, except 1% that take 1,000 ms. With 100 backends, what is the request p99 without hedging, and with a hedge after 50 ms? How many extra requests does hedging send? When would hedging make things worse?
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 03
+git add -A
+git status
+git commit -m "Module 3 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

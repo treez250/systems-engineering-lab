@@ -1,7 +1,7 @@
 # Module 9. Capacity and backpressure: know your ceiling, say no politely
 
 Inspired by WhatsApp's public writing on serving millions of connections per server with a small team.
-Time: 4 to 5 hours. You build: admission control with a bounded queue and honest 429s, and a measured capacity table. Challenge: fair queuing, so one noisy tenant cannot starve the rest.
+Time: about 4 hours in all (study guide 40 min, lab 2 h 5 min, challenge 40 min, review 25 min). You build: admission control with a bounded queue and honest 429s, and a measured capacity table. Challenge: fair queuing, so one noisy tenant cannot starve the rest.
 
 ![Backpressure](diagram.svg)
 

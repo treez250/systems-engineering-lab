@@ -22,6 +22,7 @@ sys.path.insert(0, str(APP))
 sys.path.insert(0, str(ROOT))
 
 MODULES = {
+    "00": ("00-git", "Git: save every project"),
     "01": ("01-api-design", "Stripe: API design"),
     "02": ("02-modular-monolith", "Shopify: modular monolith"),
     "03": ("03-latency", "Jeff Dean: latency numbers"),
@@ -33,13 +34,14 @@ MODULES = {
     "09": ("09-capacity", "WhatsApp: scale with a small team"),
     "10": ("10-boring-stack", "Zerodha: a boring tech stack"),
     "11": ("11-cloud-costs", "37signals: leaving the cloud"),
+    "12": ("12-tailscale", "Tailscale: NAT traversal"),
 }
 
 
 def module_key(value: str) -> str:
     key = value.zfill(2)
     if key not in MODULES:
-        raise SystemExit(f"Unknown module {value}. Use 01 to 11.")
+        raise SystemExit(f"Unknown module {value}. Use 00 to 12.")
     return key
 
 
@@ -82,7 +84,10 @@ def cmd_check(args) -> int:
 
 
 def cmd_progress(args) -> int:
-    print(f"{'Module':<8}{'Topic':<36}Checks")
+    sys.path.insert(0, str(ROOT / "tools"))
+    import timing
+    times = timing.load()
+    print(f"{'Module':<8}{'Topic':<36}{'Time':<27}Checks")
     for key, (slug, title) in MODULES.items():
         suite = unittest.defaultTestLoader.discover(str(ROOT / "tests" / f"module{key}"), top_level_dir=str(ROOT))
         with open(os.devnull, "w") as sink:
@@ -96,7 +101,7 @@ def cmd_progress(args) -> int:
             mark = f"done ({total - skipped} passing)"
         else:
             mark = f"{total - skipped - failed} of {total - skipped} passing"
-        print(f"{key:<8}{title:<36}{mark}")
+        print(f"{key:<8}{title:<36}{timing.about(timing.total(times[key])):<27}{mark}")
     return 0
 
 
@@ -111,6 +116,9 @@ def solution_files(key: str) -> list[tuple[Path, Path]]:
 def cmd_solution(args) -> int:
     key = module_key(args.module)
     slug = MODULES[key][0]
+    if not (ROOT / "solutions" / slug / "files").exists():
+        print(f"Module {key} has no code solution. Read modules/{slug}/solution.md.")
+        return 0
     pairs = solution_files(key)
     print(f"Reference solution for module {key}. Explanation: modules/{slug}/solution.md\n")
     changed = []

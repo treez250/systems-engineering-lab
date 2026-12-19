@@ -2,7 +2,19 @@
 
 You need Postgres 17. The easiest way is Docker. The database uses about 150 MB of disk; stage 5 deletes it.
 
-## Stage 1. Run the baseline
+**Time: about 4 and a half hours in all.** Study guide 45 min, lab 2 h 30 min, challenge 45 min, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-04-postgres-performance
+```
+
+## Stage 1. Run the baseline (25 min)
 
 Start Postgres (port 55432, so it will not clash with another Postgres on your machine):
 
@@ -48,7 +60,7 @@ Every query reads all 5,648 pages. "Gather Merge" means Postgres split the scan 
 
 - [ ] Full plans are saved in `results/04-postgres/before/`
 
-## Stage 2. Read the problem
+## Stage 2. Read the problem (20 min)
 
 Open `results/04-postgres/before/Q1.txt`. Find the line `Rows Removed by Filter`. Q1 wants 20 rows. How many did it throw away?
 
@@ -62,7 +74,7 @@ The checks fail: every query reads the whole table.
 
 - [ ] I wrote one line per query: filter, order, columns read
 
-## Stage 3. Add indexes
+## Stage 3. Add indexes (1 h)
 
 Write your indexes in `labs/04-postgres/fixes.sql`. The rules:
 
@@ -84,7 +96,7 @@ To start over: run `schema.sql` and `seed.sql` again.
 
 - [ ] `IndexTest` passes
 
-## Stage 4. Measure and explain
+## Stage 4. Measure and explain (30 min)
 
 ```bash
 python3 labs/04-postgres/explain.py --label after
@@ -120,7 +132,7 @@ Explain in your results file:
 
 - [ ] I saved `results/04-postgres/after/` and wrote `results/04-postgres.md`
 
-## Stage 5. Clean up
+## Stage 5. Clean up (5 min)
 
 ```bash
 docker compose -f labs/04-postgres/docker-compose.yml down -v
@@ -128,7 +140,25 @@ docker compose -f labs/04-postgres/docker-compose.yml down -v
 
 `-v` deletes the data volume. Without it, the 150 MB stays on your disk.
 
-## Challenge: page 5,000 at the speed of page 1
+## Stage 6. Save it to Git (10 min)
+
+```bash
+./lab check 04
+git status
+git add -A
+git status
+git commit -m "Module 4: indexes for the call log"
+git push -u origin module-04-postgres-performance
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (labs/04-postgres/fixes.sql, results/04-postgres/ and results/04-postgres.md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: page 5,000 at the speed of page 1 (45 min)
 
 Q4 exports a big customer's history 20 rows at a time. Page 5,000 uses `OFFSET 100000`.
 
@@ -140,5 +170,18 @@ python3 labs/04-postgres/explain.py --file labs/04-postgres/keyset.sql
 ```
 
 The checks want no OFFSET, no Seq Scan, under 100 pages touched, and exactly 20 rows. Then answer: what does a client have to send back to get the next page? What does it lose compared with page numbers?
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 04
+git add -A
+git status
+git commit -m "Module 4 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

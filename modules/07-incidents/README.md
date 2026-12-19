@@ -1,7 +1,7 @@
 # Module 7. Incidents: diagnose with evidence, write it up without blame
 
 Inspired by Cloudflare's public postmortems, especially the July 2, 2019 outage caused by one regular expression.
-Time: 4 to 6 hours. You build: a live incident, its postmortem, and config validation that prevents a repeat. Challenge: reconstruct a past incident from its logs.
+Time: about 5 hours in all (study guide 45 min, lab 3 h, challenge 1 h, review 30 min). You build: a live incident, its postmortem, and config validation that prevents a repeat. Challenge: reconstruct a past incident from its logs.
 
 ![A config change is a deploy](diagram.svg)
 

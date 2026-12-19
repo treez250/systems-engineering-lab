@@ -1,8 +1,8 @@
 # Systems engineering lab
 
-Eleven hands-on modules on how real systems stay correct, fast and recoverable, each one built, broken and measured on a small call-session platform that runs on your laptop.
+Twelve hands-on modules on how real systems stay correct, fast, reachable and recoverable, each one built, broken and measured on a small call-session platform that runs on your laptop. A short Git module comes first, and every module ends with your work saved to Git.
 
-Read the idea. Break the system on purpose. Fix it. Prove the fix with numbers.
+Read the idea. Break the system on purpose. Fix it. Prove the fix with numbers. Commit it.
 
 ![CallHub, the system you build and break](docs/architecture/callhub.svg)
 
@@ -23,27 +23,29 @@ In a second terminal:
 ./lab progress   # which modules you have finished
 ```
 
-Then open `workshop/index.html` in a browser, or start with [Module 1](modules/01-api-design/README.md).
+Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modules/00-git/README.md).
 
 ## The modules
 
-| # | Module | Inspired by | You build | Proof |
-|---|---|---|---|---|
-| 1 | [API design that survives retries](modules/01-api-design/README.md) | Stripe | Idempotency keys; date-based versions | 20 racing retries create 1 call |
-| 2 | [A modular monolith with enforced boundaries](modules/02-modular-monolith/README.md) | Shopify | An import checker; events instead of a cycle | 2 violations found, 0 left |
-| 3 | [Latency: measure before you guess](modules/03-latency/README.md) | Jeff Dean | Percentiles; a benchmark; one justified fix | Health check 649 us to 106 us |
-| 4 | [Postgres performance](modules/04-postgres-performance/README.md) | Figma | Four indexes for five queries; keyset paging | 5,648 pages read to 25 |
-| 5 | [SLOs and burn-rate alerts](modules/05-slos/README.md) | Google SRE | An SLO calculator, alerts, a report | Pages only when it matters |
-| 6 | [Chaos engineering](modules/06-chaos/README.md) | Netflix | Timeouts, jittered retries, a circuit breaker | 4 failing experiments pass |
-| 7 | [Incidents and postmortems](modules/07-incidents/README.md) | Cloudflare | A live outage, its postmortem, config validation | The bad config is refused |
-| 8 | [Live migrations](modules/08-live-migrations/README.md) | Discord | Expand and contract with a resumable backfill | 200,000 rows moved, 0 failed writes |
-| 9 | [Capacity and backpressure](modules/09-capacity/README.md) | WhatsApp | A bounded queue with honest 429s | p99 held near 520 ms at 2x load |
-| 10 | [A boring stack you can restore](modules/10-boring-stack/README.md) | Zerodha | Verified backups and a timed restore drill | A damaged backup is refused |
-| 11 | [Cloud, rented or owned](modules/11-cloud-costs/README.md) | 37signals | A cost model and a decision memo | Shows when the answer flips |
+| # | Module | Inspired by | You build | Time | Proof |
+|---|---|---|---|---|---|
+| 0 | [Git: save every project](modules/00-git/README.md) | Pro Git | Your first branch, commit and pull request | 2 hours | `./lab check 00` passes |
+| 1 | [API design that survives retries](modules/01-api-design/README.md) | Stripe | Idempotency keys; date-based versions | 5 hours | 20 racing retries create 1 call |
+| 2 | [A modular monolith with enforced boundaries](modules/02-modular-monolith/README.md) | Shopify | An import checker; events instead of a cycle | 4 hours | 2 violations found, 0 left |
+| 3 | [Latency: measure before you guess](modules/03-latency/README.md) | Jeff Dean | Percentiles; a benchmark; one justified fix | 4 hours | Health check 649 us to 106 us |
+| 4 | [Postgres performance](modules/04-postgres-performance/README.md) | Figma | Four indexes for five queries; keyset paging | 4 and a half hours | 5,648 pages read to 25 |
+| 5 | [SLOs and burn-rate alerts](modules/05-slos/README.md) | Google SRE | An SLO calculator, alerts, a report | 4 hours | Pages only when it matters |
+| 6 | [Chaos engineering](modules/06-chaos/README.md) | Netflix | Timeouts, jittered retries, a circuit breaker | 6 hours | 4 failing experiments pass |
+| 7 | [Incidents and postmortems](modules/07-incidents/README.md) | Cloudflare | A live outage, its postmortem, config validation | 5 hours | The bad config is refused |
+| 8 | [Live migrations](modules/08-live-migrations/README.md) | Discord | Expand and contract with a resumable backfill | 4 and a half hours | 200,000 rows moved, 0 failed writes |
+| 9 | [Capacity and backpressure](modules/09-capacity/README.md) | WhatsApp | A bounded queue with honest 429s | 4 hours | p99 held near 520 ms at 2x load |
+| 10 | [A boring stack you can restore](modules/10-boring-stack/README.md) | Zerodha | Verified backups and a timed restore drill | 4 and a half hours | A damaged backup is refused |
+| 11 | [Cloud, rented or owned](modules/11-cloud-costs/README.md) | 37signals | A cost model and a decision memo | 4 hours | Shows when the answer flips |
+| 12 | [Reaching any device: NAT traversal](modules/12-tailscale/README.md) | Tailscale | Relay first, then a direct path through two NATs | 5 hours | Direct in 384 ms; relay for hard NATs |
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
-Suggested order: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. Each module stands alone. If you skip one that another builds on, `./lab solution NN --apply` fills it in.
+Times are estimates for someone new to the topic, including the challenge and review; each lab also shows the time for every stage. The whole course is about 57 hours. Suggested order: 0 first, then 1 to 12. After module 0, each module stands alone. If you skip one that another builds on, `./lab solution NN --apply` fills it in.
 
 ## How every module works
 
@@ -51,20 +53,20 @@ Suggested order: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. Each module stands alone. If
 |---|---|---|
 | Study guide | `README.md` | The problem as a story, vocabulary, the mechanism, costs, failure modes, reading list |
 | Diagram | `diagram.svg` | Where state lives and what happens when something fails |
-| Guided lab | `lab.md` | Four stages: run the baseline, trigger the problem, implement the change, measure and explain |
+| Guided lab | `lab.md` | Start a branch, then four stages: run the baseline, trigger the problem, implement the change, measure and explain. Then save it to Git |
 | Challenge | end of `lab.md` | A variation with less help |
 | Checks | `tests/moduleNN/` | `./lab check NN`. Each test name states one rule |
 | Reference | `solution.md`, `solutions/` | `./lab solution NN` shows a diff and changes nothing |
 | Review | `review.md` | Cheat sheet, flashcards, interview questions, a decision record, a portfolio write-up |
 
-Each finished module makes a good pull request: problem, change, verification, limits. The template is in `.github/PULL_REQUEST_TEMPLATE.md`.
+Each finished module becomes one pull request: problem, change, verification, limits. The template is in `.github/PULL_REQUEST_TEMPLATE.md`, and [Module 0](modules/00-git/README.md) shows every Git command, plus how to put any new project on GitHub.
 
 ## What is in the repository
 
 | Path | Contents |
 |---|---|
 | `apps/callhub/` | CallHub: a call-session and webhook platform, standard library only |
-| `modules/` | The eleven study guides, labs and reviews |
+| `modules/` | The Git module and the twelve study guides, labs and reviews; `times.json` holds the time estimates |
 | `labs/` | Experiment harnesses, load generators, fake carrier and webhook receiver |
 | `tests/` | `core/` always passes; `moduleNN/` passes when you finish module NN |
 | `solutions/` | Reference solutions, applied only on request |
@@ -85,6 +87,7 @@ Each finished module makes a good pull request: problem, change, verification, l
 
 | Module | Checks | Write-up | Pull request |
 |---|---|---|---|
+| 0 | | | |
 | 1 | | | |
 | 2 | | | |
 | 3 | | | |
@@ -96,7 +99,8 @@ Each finished module makes a good pull request: problem, change, verification, l
 | 9 | | | |
 | 10 | | | |
 | 11 | | | |
+| 12 | | | |
 
 ## Credits
 
-The modules are inspired by public engineering writing from Stripe, Shopify, Figma, Google, Netflix, Cloudflare, Discord, WhatsApp, Zerodha and 37signals, and by Jeff Dean's latency numbers. Each module links its sources. This project is not affiliated with any of them. All code, exercises and numbers here are original.
+The modules are inspired by public engineering writing from Stripe, Shopify, Figma, Google, Netflix, Cloudflare, Discord, WhatsApp, Zerodha, 37signals and Tailscale, and by Jeff Dean's latency numbers. Each module links its sources. This project is not affiliated with any of them. All code, exercises and numbers here are original.

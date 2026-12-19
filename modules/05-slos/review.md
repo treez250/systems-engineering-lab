@@ -1,4 +1,4 @@
-# Module 5 review
+# Module 5 review (25 min)
 
 ## Cheat sheet
 

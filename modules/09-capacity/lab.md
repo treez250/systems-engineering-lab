@@ -2,7 +2,19 @@
 
 The load script starts its own fan-out service, so one terminal is enough.
 
-## Stage 1. Run the baseline
+**Time: about 4 hours in all.** Study guide 40 min, lab 2 h 5 min, challenge 40 min, review 25 min. Each stage below shows its own time.
+
+## Before you start (2 min)
+
+Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
+
+```bash
+git switch main
+git pull
+git switch -c module-09-capacity
+```
+
+## Stage 1. Run the baseline (15 min)
 
 ```bash
 python3 labs/09-capacity/load.py --rates 10,20,30,40,60 --seconds 5
@@ -30,7 +42,7 @@ The printed ceiling says 1,600. The measured one is 1,340. Why? (Module 3, `time
 
 - [ ] I can point at the row where the system went past its ceiling
 
-## Stage 2. Trigger the problem properly
+## Stage 2. Trigger the problem properly (15 min)
 
 Make it worse on purpose: 60 publishes per second for 20 seconds.
 
@@ -46,7 +58,7 @@ Watch `depth` and `p99 ms`. With an unbounded queue the wait keeps climbing as l
 
 - [ ] I wrote down the depth and p99 after 20 seconds of 2x overload
 
-## Stage 3. Implement admission control
+## Stage 3. Implement admission control (45 min)
 
 In `labs/09-capacity/admission.py`, rewrite `BoundedQueue`:
 
@@ -59,7 +71,7 @@ The service already turns a `False` into `429 Too Many Requests` with your `Retr
 
 - [ ] `BoundedQueueTest` and `ServiceUnderOverloadTest` pass
 
-## Stage 4. Measure, pick the bound, explain
+## Stage 4. Measure, pick the bound, explain (40 min)
 
 Run the same steps again:
 
@@ -112,7 +124,25 @@ Answer in `results/09-capacity.md`, with the machine described:
 
 - [ ] `results/09-capacity.json` and `results/09-capacity.md` are written
 
-## Challenge: fair queuing
+## Stage 5. Save it to Git (10 min)
+
+```bash
+./lab check 09
+git status
+git add -A
+git status
+git commit -m "Module 9: bounded queue and 429s"
+git push -u origin module-09-capacity
+gh pr create --fill --base main
+```
+
+The second `git status` should list your work (labs/09-capacity/admission.py, results/09-capacity.json and .md) and nothing from `var/`. If something does not belong, take it out with `git restore --staged <file>` before you commit.
+
+Open the pull request page (`gh pr view --web`) and read "Files changed" as a reviewer would. Merge it after the challenge, or now if you skip the challenge (the commands are at the end of the challenge).
+
+- [ ] My work is committed, pushed, and has an open pull request
+
+## Challenge: fair queuing (40 min)
 
 One tenant floods the queue with a broadcast. Another tenant's single "call waiting" sits behind 1,000 items.
 
@@ -125,5 +155,18 @@ Implement `FairQueue` in `admission.py`:
 The test floods one tenant with 1,000 items, adds 10 for another, and expects all 10 to come out within the next 20 takes.
 
 Then explain: what does fairness cost the flooding tenant, and would you weight some tenants more than others?
+
+When the challenge passes, save it to the same pull request, then merge:
+
+```bash
+./lab check 09
+git add -A
+git status
+git commit -m "Module 9 challenge"
+git push
+gh pr merge --merge --delete-branch
+git switch main
+git pull
+```
 
 Next: [review](review.md).

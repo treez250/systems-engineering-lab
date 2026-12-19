@@ -1,7 +1,7 @@
 # Module 6. Chaos engineering: break it on purpose, before it breaks on its own
 
 Inspired by Netflix's public writing on Chaos Monkey and the Simian Army.
-Time: 5 to 7 hours. You build: timeouts, retries with jitter, and a circuit breaker for the carrier. Challenge: polite webhook retries and a receiver that counts each event once.
+Time: about 6 hours in all (study guide 50 min, lab 3 h 20 min, challenge 1 h 15 min, review 30 min). You build: timeouts, retries with jitter, and a circuit breaker for the carrier. Challenge: polite webhook retries and a receiver that counts each event once.
 
 ![Chaos experiments](diagram.svg)
 

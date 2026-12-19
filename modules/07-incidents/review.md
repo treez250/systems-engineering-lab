@@ -1,4 +1,4 @@
-# Module 7 review
+# Module 7 review (30 min)
 
 ## Cheat sheet
 
