@@ -38,13 +38,14 @@ MODULES = {
     "13": ("13-databases", "Choosing a database"),
     "14": ("14-storage-engine", "Inside a database"),
     "15": ("15-transactions", "Transactions and replication"),
+    "16": ("16-documents", "MongoDB and Cosmos DB"),
 }
 
 
 def module_key(value: str) -> str:
     key = value.zfill(2)
     if key not in MODULES:
-        raise SystemExit(f"Unknown module {value}. Use 00 to 15.")
+        raise SystemExit(f"Unknown module {value}. Use 00 to 16.")
     return key
 
 
@@ -180,9 +181,23 @@ def cmd_doctor(args) -> int:
 
 
 HELPERS = {"fake-provider": "fake_provider.py", "receiver": "receiver.py", "load": "loadgen.py"}
+VENV = ROOT / "var" / "venv"
+
+
+def cmd_venv(args) -> int:
+    """Create var/venv with the optional packages for modules 16 and 17 (about 30 MB; ./lab reset deletes it)."""
+    if not (VENV / "bin" / "python").exists():
+        subprocess.check_call([sys.executable, "-m", "venv", str(VENV)])
+    return subprocess.call([str(VENV / "bin" / "python"), "-m", "pip", "install", "-q", "--disable-pip-version-check",
+                            "-r", str(ROOT / "labs" / "requirements-optional.txt")])
 
 
 def main() -> int:
+    # Use the lab's virtual environment when it exists, so checks can import pymongo and redis.
+    venv_python = VENV / "bin" / "python"
+    if venv_python.exists() and Path(sys.prefix).resolve() != VENV.resolve() and len(sys.argv) > 1 \
+            and sys.argv[1] in ("check", "progress", "test", "serve", "setup"):
+        os.execv(str(venv_python), [str(venv_python), str(Path(__file__).resolve()), *sys.argv[1:]])
     if len(sys.argv) > 1 and sys.argv[1] in HELPERS:  # pass every other argument straight through
         script = ROOT / "labs" / "common" / HELPERS[sys.argv[1]]
         return subprocess.call([sys.executable, str(script), *sys.argv[2:]], env=env_with_path(), cwd=ROOT)
@@ -205,6 +220,7 @@ def main() -> int:
     sub.add_parser("reset", help="delete var/ (database, logs, backups)").set_defaults(fn=cmd_reset)
     sub.add_parser("workshop", help="rebuild the workshop site in workshop/").set_defaults(fn=cmd_workshop)
     sub.add_parser("doctor", help="check your tools").set_defaults(fn=cmd_doctor)
+    sub.add_parser("venv", help="install the optional packages for modules 16 and 17 into var/venv").set_defaults(fn=cmd_venv)
     for name, script, text in (
         ("fake-provider", "fake_provider.py", "run the fake carrier (modules 06, 07)"),
         ("receiver", "receiver.py", "run a webhook receiver (modules 01, 06)"),

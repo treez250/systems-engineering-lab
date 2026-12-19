@@ -1,0 +1,4 @@
+# Packages for the optional parts of modules 16 and 17. CallHub itself needs none.
+# Install with:  ./lab venv
+pymongo==4.10.1
+redis==5.2.1

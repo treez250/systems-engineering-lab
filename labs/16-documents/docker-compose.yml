@@ -1,0 +1,13 @@
+# MongoDB for module 16. Local practice only: no password, bound to this machine.
+#   docker compose -f labs/16-documents/docker-compose.yml up -d
+#   docker compose -f labs/16-documents/docker-compose.yml down -v      # stop and delete the data
+# After the lab, free the disk too:  docker rmi mongo:7.0
+services:
+  mongo:
+    image: mongo:7.0
+    ports:
+      - "127.0.0.1:27018:27017"
+    volumes:
+      - mongodata:/data/db
+volumes:
+  mongodata:

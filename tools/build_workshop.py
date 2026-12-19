@@ -52,6 +52,8 @@ MODULES = [
      'A crash-safe key-value store with compaction; an SSTable', 'Survives a torn write; compaction 3.84 MB to 2.29 MB'),
     ('15', '15-transactions', 'Transactions, isolation and replicas: when two things happen at once', 'Designing Data-Intensive Applications, PostgreSQL docs', "",
      'No overspending under 20 concurrent requests; replica reads that never go stale; write skew on PostgreSQL', '4,740 free credits to 0; 4,906 stale reads to 0'),
+    ('16', '16-documents', 'Document databases: MongoDB, Cosmos DB and modeling documents', 'MongoDB schema patterns, Azure Cosmos DB docs', "",
+     'Validation, compound and TTL indexes, aggregation, bounded arrays on real MongoDB; Atlas or Cosmos DB stage', 'COLLSCAN of 20,000 to an index walk of 20'),
 ]
 sys.path.insert(0, str(ROOT / "tools"))
 import timing  # noqa: E402

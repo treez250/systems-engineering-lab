@@ -426,6 +426,28 @@ def m15() -> Diagram:
     return d
 
 
+def m16() -> Diagram:
+    d = Diagram(300, "Embed what is read together and bounded; reference the rest")
+    d.box("tenant", 10, 30, 230, 110, "tenant document", "")
+    d.text(28, 80, "settings.features: [...]", "dg-l")
+    d.text(28, 100, "settings.business_hours: {...}", "dg-l")
+    d.text(28, 120, "settings.sso (only some)", "dg-l")
+    d.box("call", 270, 30, 230, 110, "call document", "", "hot")
+    d.text(288, 80, "tenant: \"tenant-007\"  (reference)", "dg-l")
+    d.text(288, 100, "events: last 50  (embedded)", "dg-l")
+    d.text(288, 120, "recording: blob path", "dg-l")
+    d.arrow("call", "tenant", "", "soft", sides=("l", "r"))
+    d.box("bucket", 530, 30, 220, 110, "samples, one per minute", "")
+    d.text(548, 80, "count, sum_jitter", "dg-l")
+    d.text(548, 100, "samples: [60 readings]", "dg-l")
+    d.arrow("bucket", "call", "", "soft", sides=("l", "r"))
+    d.box("scan", 10, 190, 360, 50, "no index: COLLSCAN of 20,000", "then sort in memory")
+    d.box("ix", 390, 190, 360, 50, "index (tenant, created_at): IXSCAN", "stops after 20", "hot")
+    d.arrow("scan", "ix", "add index")
+    d.text(10, 282, "MongoDB Atlas on Azure, or Azure Cosmos DB for MongoDB: same drivers, check feature support.")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -443,6 +465,7 @@ DIAGRAMS = {
     "modules/13-databases/diagram.svg": m13,
     "modules/14-storage-engine/diagram.svg": m14,
     "modules/15-transactions/diagram.svg": m15,
+    "modules/16-documents/diagram.svg": m16,
 }
 
 
