@@ -138,13 +138,20 @@ def _make_handler_class(app: Any) -> type[BaseHTTPRequestHandler]:
             parts = urlsplit(self.path)
             query = {k: v[0] for k, v in parse_qs(parts.query, keep_blank_values=True).items()}
             headers = {k.lower(): v for k, v in self.headers.items()}
-            length = int(headers.get("content-length") or 0)
-            if length > MAX_BODY_BYTES:
-                body = b""
-                request = Request(self.command, parts.path, query, headers, body)
-                response = Response(413, ApiError(413, "invalid_request_error", "body_too_large", "Request body is too large.").to_body(request.request_id))
+            raw_length = (headers.get("content-length") or "0").strip()
+            if not raw_length.isdigit():  # rejects "-1", "abc", "1e9": never read an unbounded amount
+                request = Request(self.command, parts.path, query, headers, b"")
+                error = ApiError(400, "invalid_request_error", "content_length_invalid", "Content-Length must be a whole number.")
+                response = Response(400, error.to_body(request.request_id))
+                self.close_connection = True
+            elif int(raw_length) > MAX_BODY_BYTES:
+                request = Request(self.command, parts.path, query, headers, b"")
+                error = ApiError(413, "invalid_request_error", "body_too_large", "Request body is too large.")
+                response = Response(413, error.to_body(request.request_id))
+                self.close_connection = True  # the unread body would corrupt the next request on this connection
             else:
-                body = self.rfile.read(length) if length else b""
+                length = int(raw_length)
+                body = self.rfile.read(length) if length > 0 else b""
                 request = Request(self.command, parts.path, query, headers, body)
                 response = app.dispatch(request)
             payload = response.encode()

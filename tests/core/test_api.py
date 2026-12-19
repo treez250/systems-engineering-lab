@@ -53,6 +53,14 @@ class CallSessionApiTest(unittest.TestCase):
         self.assertIn(b"invalid_json", response.read())
         conn.close()
 
+    def test_content_length_is_parsed_strictly(self):
+        import socket
+        for header, status in (("-1", b"400"), ("abc", b"400"), (str(10 ** 9), b"413")):
+            with socket.create_connection(("127.0.0.1", self.lab.port), timeout=5) as sock:
+                sock.sendall(f"POST /v1/call-sessions HTTP/1.1\r\nHost: x\r\nContent-Length: {header}\r\n\r\n".encode())
+                reply = sock.recv(200)
+            self.assertIn(status, reply.split(b"\r\n")[0], f"Content-Length: {header}")
+
     def test_authentication(self):
         self.assertEqual(self.lab.call("GET", "/v1/call-sessions", key=None).error_code, "missing_api_key")
         self.assertEqual(self.lab.call("GET", "/v1/call-sessions", key="sk_wrong").error_code, "invalid_api_key")
