@@ -58,6 +58,8 @@ MODULES = [
      'A cache with jitter and single flight; a peek-lock queue with dead-lettering; a replayable log', 'Stampede 50 queries to 1; 495 of 500 jobs done once despite crashes'),
     ('18', '18-security', 'Security basics: break it, then fix it', 'OWASP Top 10 and API Security Top 10', "",
      'Fixes for injection, cross-tenant access, password storage, forged tokens and brute force; a secret scanner', '0 of 5 attacks blocked to 5 of 5'),
+    ('19', '19-deploys', 'Containers and deploys: ship without dropping calls', 'Azure Container Apps and Kubernetes docs', "",
+     'Graceful shutdown on SIGTERM; a gated canary with rollback; a production Dockerfile', 'Broken release: 230 customer errors to 2'),
 ]
 sys.path.insert(0, str(ROOT / "tools"))
 import timing  # noqa: E402

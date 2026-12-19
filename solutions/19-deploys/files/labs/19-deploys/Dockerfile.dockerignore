@@ -1,0 +1,5 @@
+# Send only what the image needs. Everything else (var/, .git, results, tests, labs) stays out.
+*
+!apps/callhub
+!config
+**/__pycache__

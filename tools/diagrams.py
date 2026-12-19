@@ -482,6 +482,24 @@ def m18() -> Diagram:
     return d
 
 
+def m19() -> Diagram:
+    d = Diagram(300, "Drain on SIGTERM; release a little traffic at a time")
+    steps = [("SIGTERM", "from the platform"), ("not ready", "/healthz 503"), ("finish", "requests in flight"), ("exit 0", "before SIGKILL")]
+    for i, (title, sub) in enumerate(steps):
+        d.box(f"s{i}", 10 + i * 180, 30, 160, 56, title, sub, "hot" if i == 0 else "box")
+        if i:
+            d.arrow(f"s{i - 1}", f"s{i}")
+    for i, pct in enumerate([5, 25, 50, 100]):
+        x = 10 + i * 180
+        d.text(x, 150, f"v2 at {pct}%", "dg-t")
+        d.bar(x, 160, 1.6 * pct, 18, "dg-barhot")
+        d.bar(x + 1.6 * pct, 160, 1.6 * (100 - pct), 18, "dg-bar3")
+    d.text(10, 220, "Each step is gated on v2's error rate. Too high: v2 back to 0%, a weight change, not a redeploy.", "dg-s")
+    d.text(10, 245, "Broken v2: 230 customer errors with a big bang, 2 with the canary.", "dg-lb")
+    d.text(10, 270, "Azure Container Apps: revisions, traffic weights and probes do this for you.", "dg-s")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -502,6 +520,7 @@ DIAGRAMS = {
     "modules/16-documents/diagram.svg": m16,
     "modules/17-cache-queue/diagram.svg": m17,
     "modules/18-security/diagram.svg": m18,
+    "modules/19-deploys/diagram.svg": m19,
 }
 
 

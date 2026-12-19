@@ -9,12 +9,13 @@ from __future__ import annotations
 import json
 import sys
 import threading
+import time
 import traceback
 
 from .billing import public as billing
 from .calls import public as calls
 from .notifications import public as notifications
-from .platform import clock, faults, idempotency
+from .platform import clock, faults, idempotency, lifecycle
 from .platform.config import Settings
 from .platform.db import Database
 from .platform.events import EventBus
@@ -40,11 +41,15 @@ class App:
             settings.log_path.parent.mkdir(parents=True, exist_ok=True)
             self._log_file = open(settings.log_path, "a", buffering=1)
         self.workers: list = []
+        self.draining = False                 # set when the platform asks us to stop (module 19)
+        self._in_flight = 0
+        self._in_flight_lock = threading.Lock()
 
         self.router.add("GET", "/healthz", self.health)
         self.router.add("GET", "/metrics", self.metrics_endpoint)
         if settings.debug_endpoints:
             self.router.add("GET", "/debug/threads", self.thread_dump)
+            self.router.add("GET", "/debug/sleep", self.debug_sleep)
         calls.configure(settings)
         tenants.register_routes(self)
         calls.register_routes(self)
@@ -52,7 +57,20 @@ class App:
         billing.register_routes(self)
 
     # request handling -------------------------------------------------
+    def in_flight(self) -> int:
+        with self._in_flight_lock:
+            return self._in_flight
+
     def dispatch(self, request: Request) -> Response:
+        with self._in_flight_lock:
+            self._in_flight += 1
+        try:
+            return self._dispatch(request)
+        finally:
+            with self._in_flight_lock:
+                self._in_flight -= 1
+
+    def _dispatch(self, request: Request) -> Response:
         try:
             handler = self.router.match(request)
             if request.path.startswith("/v1/"):
@@ -88,6 +106,8 @@ class App:
 
     # operational endpoints --------------------------------------------
     def health(self, request: Request) -> Response:
+        if self.draining:   # tell the load balancer to stop sending traffic here
+            return Response(503, {"status": "draining"})
         with self.db.read() as conn:
             conn.execute("SELECT 1").fetchone()
         return Response(200, {
@@ -100,6 +120,12 @@ class App:
 
     def metrics_endpoint(self, request: Request) -> Response:
         return Response(200, self.metrics.snapshot())
+
+    def debug_sleep(self, request: Request) -> Response:
+        """A deliberately slow request, for module 19's shutdown test. Local labs only."""
+        ms = min(int(request.query.get("ms", "1000")), 10_000)
+        time.sleep(ms / 1000)
+        return Response(200, {"slept_ms": ms})
 
     def thread_dump(self, request: Request) -> Response:
         """Show what every thread is doing right now. Module 07 uses this to diagnose a hang."""
@@ -157,6 +183,7 @@ def serve(settings: Settings) -> None:
     server = make_server(app, settings.host, settings.port)
     host, port = server.server_address[:2]
     print(f"CallHub listening on http://{host}:{port}  (db: {settings.db_path}, provider: {app.provider.name})", flush=True)
+    lifecycle.install(server, app)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
