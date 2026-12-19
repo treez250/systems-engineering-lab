@@ -365,6 +365,21 @@ def m12() -> Diagram:
     return d
 
 
+def m13() -> Diagram:
+    d = Diagram(330, "One source of truth; each derived store answers one kind of question")
+    d.store("pg", 290, 20, 180, 80, "PostgreSQL / Azure SQL", "source of truth")
+    items = [("search", 10, "Search index", "Azure AI Search"), ("cache", 200, "Key-value cache", "Azure Managed Redis"),
+             ("ts", 390, "Time-series", "Azure Data Explorer"), ("col", 580, "Columnar", "Fabric, ClickHouse")]
+    for key, x, title, sub in items:
+        d.box(key, x, 160, 170, 56, title, sub)
+        d.arrow("pg", key, "", "soft", sides=("b", "t"), via=[(380, 130), (x + 85, 130)])
+    d.box("vec", 10, 250, 230, 56, "Vector index", "pgvector, Azure AI Search", "hot")
+    d.box("graph", 265, 250, 230, 56, "Graph walk", "recursive SQL, Gremlin")
+    d.box("blob", 520, 250, 230, 56, "Object storage", "Azure Blob: recordings")
+    d.text(10, 322, "Derived stores can be rebuilt from the source of truth. Add one only for a question it clearly answers better.")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -379,6 +394,7 @@ DIAGRAMS = {
     "modules/10-boring-stack/diagram.svg": m10,
     "modules/11-cloud-costs/diagram.svg": m11,
     "modules/12-tailscale/diagram.svg": m12,
+    "modules/13-databases/diagram.svg": m13,
 }
 
 

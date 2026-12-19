@@ -1,6 +1,6 @@
 # Systems engineering lab
 
-Twelve hands-on modules on how real systems stay correct, fast, reachable and recoverable, each one built, broken and measured on a small call-session platform that runs on your laptop. A short Git module comes first, and every module ends with your work saved to Git.
+Hands-on modules on how real systems stay correct, fast, reachable and recoverable, and how to choose the right database, each one built, broken and measured on a small call-session platform that runs on your laptop. A short Git module comes first, and every module ends with your work saved to Git.
 
 Read the idea. Break the system on purpose. Fix it. Prove the fix with numbers. Commit it.
 
@@ -42,6 +42,7 @@ Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modu
 | 10 | [A boring stack you can restore](modules/10-boring-stack/README.md) | Zerodha | Verified backups and a timed restore drill | 4 and a half hours | A damaged backup is refused |
 | 11 | [Cloud, rented or owned](modules/11-cloud-costs/README.md) | 37signals | A cost model and a decision memo | 4 hours | Shows when the answer flips |
 | 12 | [Reaching any device: NAT traversal](modules/12-tailscale/README.md) | Tailscale | Relay first, then a direct path through two NATs | 5 hours | Direct in 384 ms; relay for hard NATs |
+| 13 | [Choosing a database](modules/13-databases/README.md) | Designing Data-Intensive Applications | Search, graph, rollup, cache and vector stores, plus a field guide to every database type on Azure and AWS | 5 hours | Keyword search finds 40% of refund requests; vectors find the rest |
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
@@ -100,6 +101,7 @@ Each finished module becomes one pull request: problem, change, verification, li
 | 10 | | | |
 | 11 | | | |
 | 12 | | | |
+| 13 | | | |
 
 ## Author and license
 

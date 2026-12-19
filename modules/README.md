@@ -15,3 +15,4 @@
 | 10 | A boring stack | 4 and a half hours | [study](10-boring-stack/README.md) | [lab](10-boring-stack/lab.md) | [review](10-boring-stack/review.md) | [solution](10-boring-stack/solution.md) |
 | 11 | Cloud costs | 4 hours | [study](11-cloud-costs/README.md) | [lab](11-cloud-costs/lab.md) | [review](11-cloud-costs/review.md) | [solution](11-cloud-costs/solution.md) |
 | 12 | NAT traversal | 5 hours | [study](12-tailscale/README.md) | [lab](12-tailscale/lab.md) | [review](12-tailscale/review.md) | [solution](12-tailscale/solution.md) |
+| 13 | Choosing a database | 5 hours | [study](13-databases/README.md), [field guide](13-databases/field-guide.md) | [lab](13-databases/lab.md) | [review](13-databases/review.md) | [solution](13-databases/solution.md) |

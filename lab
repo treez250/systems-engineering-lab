@@ -35,13 +35,14 @@ MODULES = {
     "10": ("10-boring-stack", "Zerodha: a boring tech stack"),
     "11": ("11-cloud-costs", "37signals: leaving the cloud"),
     "12": ("12-tailscale", "Tailscale: NAT traversal"),
+    "13": ("13-databases", "Choosing a database"),
 }
 
 
 def module_key(value: str) -> str:
     key = value.zfill(2)
     if key not in MODULES:
-        raise SystemExit(f"Unknown module {value}. Use 00 to 12.")
+        raise SystemExit(f"Unknown module {value}. Use 00 to 13.")
     return key
 
 

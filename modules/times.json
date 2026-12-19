@@ -1,16 +1,173 @@
 {
   "_read_me": "Estimated minutes for someone new to the topic. study = the study guide; stages = each lab stage in order (the last one is saving to Git, except in module 0); challenge and review as named. Used by the lab pages, ./lab progress and the workshop site.",
-  "00": {"study": 20, "stages": [10, 15, 20, 15, 20, 15], "challenge": 0, "review": 15},
-  "01": {"study": 50, "stages": [15, 15, 90, 30, 10], "challenge": 60, "review": 30},
-  "02": {"study": 40, "stages": [10, 10, 75, 20, 10], "challenge": 60, "review": 25},
-  "03": {"study": 40, "stages": [30, 20, 45, 40, 10], "challenge": 45, "review": 25},
-  "04": {"study": 45, "stages": [25, 20, 60, 30, 5, 10], "challenge": 45, "review": 25},
-  "05": {"study": 40, "stages": [45, 20, 20, 45, 10], "challenge": 45, "review": 25},
-  "06": {"study": 50, "stages": [15, 25, 120, 30, 10], "challenge": 75, "review": 30},
-  "07": {"study": 45, "stages": [20, 30, 90, 30, 10], "challenge": 60, "review": 30},
-  "08": {"study": 40, "stages": [10, 40, 75, 30, 10], "challenge": 40, "review": 25},
-  "09": {"study": 40, "stages": [15, 15, 45, 40, 10], "challenge": 40, "review": 25},
-  "10": {"study": 35, "stages": [15, 40, 75, 30, 10], "challenge": 30, "review": 25},
-  "11": {"study": 35, "stages": [15, 60, 30, 45, 10], "challenge": 30, "review": 20},
-  "12": {"study": 50, "stages": [15, 20, 90, 30, 10], "challenge": 60, "review": 30}
+  "00": {
+    "study": 20,
+    "stages": [
+      10,
+      15,
+      20,
+      15,
+      20,
+      15
+    ],
+    "challenge": 0,
+    "review": 15
+  },
+  "01": {
+    "study": 50,
+    "stages": [
+      15,
+      15,
+      90,
+      30,
+      10
+    ],
+    "challenge": 60,
+    "review": 30
+  },
+  "02": {
+    "study": 40,
+    "stages": [
+      10,
+      10,
+      75,
+      20,
+      10
+    ],
+    "challenge": 60,
+    "review": 25
+  },
+  "03": {
+    "study": 40,
+    "stages": [
+      30,
+      20,
+      45,
+      40,
+      10
+    ],
+    "challenge": 45,
+    "review": 25
+  },
+  "04": {
+    "study": 45,
+    "stages": [
+      25,
+      20,
+      60,
+      30,
+      5,
+      10
+    ],
+    "challenge": 45,
+    "review": 25
+  },
+  "05": {
+    "study": 40,
+    "stages": [
+      45,
+      20,
+      20,
+      45,
+      10
+    ],
+    "challenge": 45,
+    "review": 25
+  },
+  "06": {
+    "study": 50,
+    "stages": [
+      15,
+      25,
+      120,
+      30,
+      10
+    ],
+    "challenge": 75,
+    "review": 30
+  },
+  "07": {
+    "study": 45,
+    "stages": [
+      20,
+      30,
+      90,
+      30,
+      10
+    ],
+    "challenge": 60,
+    "review": 30
+  },
+  "08": {
+    "study": 40,
+    "stages": [
+      10,
+      40,
+      75,
+      30,
+      10
+    ],
+    "challenge": 40,
+    "review": 25
+  },
+  "09": {
+    "study": 40,
+    "stages": [
+      15,
+      15,
+      45,
+      40,
+      10
+    ],
+    "challenge": 40,
+    "review": 25
+  },
+  "10": {
+    "study": 35,
+    "stages": [
+      15,
+      40,
+      75,
+      30,
+      10
+    ],
+    "challenge": 30,
+    "review": 25
+  },
+  "11": {
+    "study": 35,
+    "stages": [
+      15,
+      60,
+      30,
+      45,
+      10
+    ],
+    "challenge": 30,
+    "review": 20
+  },
+  "12": {
+    "study": 50,
+    "stages": [
+      15,
+      20,
+      90,
+      30,
+      10
+    ],
+    "challenge": 60,
+    "review": 30
+  },
+  "13": {
+    "study": 60,
+    "stages": [
+      15,
+      25,
+      100,
+      30,
+      10
+    ],
+    "challenge": 30,
+    "review": 25
+  }
 }
