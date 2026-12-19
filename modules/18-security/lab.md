@@ -7,6 +7,7 @@ Every attack in this lab targets a server the script starts on your own machine.
 **Warm-up first:** about 6 h 58 min. Rebuild modules 0 to 17 from memory before you start: follow [the warm-up](warmup.md).
 
 
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.

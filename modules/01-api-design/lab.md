@@ -5,7 +5,8 @@ Use two terminals. Terminal 1 runs CallHub. Terminal 2 runs everything else.
 
 **Time: about 5 hours in all.** Study guide 50 min, lab 2 h 40 min, challenge 1 h, review 30 min. Each stage below shows its own time.
 
-**Warm-up first:** about 8 min. Rebuild modules 0 to 0 from memory before you start: follow [the warm-up](warmup.md).
+**Warm-up first:** about 8 min. Rebuild module 0 from memory before you start: follow [the warm-up](warmup.md).
+
 
 
 ## Before you start (2 min)

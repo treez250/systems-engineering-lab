@@ -7,6 +7,7 @@ You need Postgres 17. The easiest way is Docker. The database uses about 150 MB 
 **Warm-up first:** about 1 h 23 min. Rebuild modules 0 to 3 from memory before you start: follow [the warm-up](warmup.md).
 
 
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.

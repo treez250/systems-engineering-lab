@@ -5,6 +5,7 @@
 **Warm-up first:** about 2 h 58 min. Rebuild modules 0 to 7 from memory before you start: follow [the warm-up](warmup.md).
 
 
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.

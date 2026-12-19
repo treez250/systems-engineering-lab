@@ -102,7 +102,7 @@ def warmup_doc(n: int) -> str:
     compose = {"04": "labs/04-postgres", "16": "labs/16-documents", "17": "labs/17-cache-queue"}
     down = "\n".join(f"docker compose -f {compose[k]}/docker-compose.yml down" for k in stops)
     parts = [
-        f"{title}: rebuild modules {int(first)} to {int(last)} first",
+        f"{title}: rebuild module {int(first)} first" if n == 1 else f"{title}: rebuild modules {int(first)} to {int(last)} first",
         "",
         f"**Time: about {timing.fmt(total)}.** {n} rep{'s' if n > 1 else ''}, then module {int(key)}'s lab.",
         "",
@@ -233,7 +233,8 @@ def mark_lab(n: int) -> None:
     if n == 0:
         line = "**Warm-up first:** none. This is the first rung of [the rep ladder](../LADDER.md)."
     else:
-        line = (f"**Warm-up first:** about {timing.fmt(warmup_minutes(n))}. Rebuild modules {int(KEYS[0])} to {int(KEYS[n - 1])} "
+        which = f"module {int(KEYS[0])}" if n == 1 else f"modules {int(KEYS[0])} to {int(KEYS[n - 1])}"
+        line = (f"**Warm-up first:** about {timing.fmt(warmup_minutes(n))}. Rebuild {which} "
                 f"from memory before you start: follow [the warm-up](warmup.md).")
     text = re.sub(r"(\n\*\*Time: [^\n]*\n)", lambda m: m.group(1) + "\n" + line + "\n", text, count=1)
     path.write_text(text)

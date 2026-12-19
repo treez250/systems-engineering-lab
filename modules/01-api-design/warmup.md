@@ -1,4 +1,4 @@
-# Module 1 warm-up: rebuild modules 0 to 0 first
+# Module 1 warm-up: rebuild module 0 first
 
 **Time: about 8 min.** 1 rep, then module 1's lab.
 

@@ -7,6 +7,7 @@ You practice on this repository, for real. At the end, `main` on GitHub has your
 **Warm-up first:** none. This is the first rung of [the rep ladder](../LADDER.md).
 
 
+
 ## Stage 1. Look around (10 min)
 
 ```bash
