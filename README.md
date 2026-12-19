@@ -44,6 +44,7 @@ Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modu
 | 12 | [Reaching any device: NAT traversal](modules/12-tailscale/README.md) | Tailscale | Relay first, then a direct path through two NATs | 5 hours | Direct in 384 ms; relay for hard NATs |
 | 13 | [Choosing a database](modules/13-databases/README.md) | Designing Data-Intensive Applications | Search, graph, rollup, cache and vector stores, plus a field guide to every database type on Azure and AWS | 5 hours | Keyword search finds 40% of refund requests; vectors find the rest |
 | 14 | [Inside a database](modules/14-storage-engine/README.md) | Designing Data-Intensive Applications, Bitcask | A crash-safe key-value store with compaction; an SSTable | 5 and a half hours | Survives a torn write; compaction 3.84 MB to 2.29 MB |
+| 15 | [Transactions and replication](modules/15-transactions/README.md) | Designing Data-Intensive Applications, PostgreSQL docs | No overspending under 20 concurrent requests; replica reads that never go stale; write skew on PostgreSQL | 4 and a half hours | 4,740 free credits to 0; 4,906 stale reads to 0 |
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
@@ -104,6 +105,7 @@ Each finished module becomes one pull request: problem, change, verification, li
 | 12 | | | |
 | 13 | | | |
 | 14 | | | |
+| 15 | | | |
 
 ## Author and license
 

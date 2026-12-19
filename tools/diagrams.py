@@ -406,6 +406,26 @@ def m14() -> Diagram:
     return d
 
 
+def m15() -> Diagram:
+    d = Diagram(300, "Two requests, one balance; and replicas that lag behind the primary")
+    d.box("a", 10, 30, 150, 44, "Request A", "reads 1,000")
+    d.box("b", 10, 100, 150, 44, "Request B", "reads 1,000")
+    d.store("w", 210, 40, 150, 90, "wallets", "balance")
+    d.arrow("a", "w", "writes 990", "bad", label_xy=(185, 46))
+    d.arrow("b", "w", "writes 990", "bad", label_xy=(185, 136))
+    d.text(10, 180, "Fix: UPDATE ... SET balance = balance - 10", "dg-lb")
+    d.text(10, 198, "WHERE balance >= 10, then check rows changed.", "dg-lb")
+    d.store("p", 430, 30, 130, 70, "Primary", "LSN 120")
+    d.store("r1", 600, 20, 150, 60, "Replica near", "applied 117")
+    d.store("r2", 600, 110, 150, 60, "Replica far", "applied 80")
+    d.arrow("p", "r1", "", "soft")
+    d.arrow("p", "r2", "", "soft", sides=("r", "l"), via=[(580, 65), (580, 140)])
+    d.box("router", 430, 190, 320, 56, "Router: session wrote LSN 118", "replicas behind 118 -> read the primary", "hot")
+    d.arrow("router", "p", "", sides=("t", "b"))
+    d.text(430, 282, "Fresh enough for this session, or the primary.", "dg-s")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -422,6 +442,7 @@ DIAGRAMS = {
     "modules/12-tailscale/diagram.svg": m12,
     "modules/13-databases/diagram.svg": m13,
     "modules/14-storage-engine/diagram.svg": m14,
+    "modules/15-transactions/diagram.svg": m15,
 }
 
 

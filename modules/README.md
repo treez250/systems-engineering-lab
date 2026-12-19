@@ -17,3 +17,4 @@
 | 12 | NAT traversal | 5 hours | [study](12-tailscale/README.md) | [lab](12-tailscale/lab.md) | [review](12-tailscale/review.md) | [solution](12-tailscale/solution.md) |
 | 13 | Choosing a database | 5 hours | [study](13-databases/README.md), [field guide](13-databases/field-guide.md) | [lab](13-databases/lab.md) | [review](13-databases/review.md) | [solution](13-databases/solution.md) |
 | 14 | Inside a database | 5 and a half hours | [study](14-storage-engine/README.md) | [lab](14-storage-engine/lab.md) | [review](14-storage-engine/review.md) | [solution](14-storage-engine/solution.md) |
+| 15 | Transactions and replication | 4 and a half hours | [study](15-transactions/README.md) | [lab](15-transactions/lab.md) | [review](15-transactions/review.md) | [solution](15-transactions/solution.md) |
