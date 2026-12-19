@@ -59,10 +59,9 @@ def env_with_path() -> dict[str, str]:
     return env
 
 
-def run_tests(start: Path, verbosity: int = 2) -> bool:
+def run_tests(start: Path, verbosity: int = 2) -> unittest.TestResult:
     suite = unittest.defaultTestLoader.discover(str(start), top_level_dir=str(ROOT))
-    result = unittest.TextTestRunner(verbosity=verbosity).run(suite)
-    return result.wasSuccessful()
+    return unittest.TextTestRunner(verbosity=verbosity).run(suite)
 
 
 def cmd_setup(args) -> int:
@@ -79,15 +78,24 @@ def cmd_serve(args) -> int:
 
 
 def cmd_test(args) -> int:
-    return 0 if run_tests(ROOT / "tests" / "core") else 1
+    return 0 if run_tests(ROOT / "tests" / "core").wasSuccessful() else 1
 
 
 def cmd_check(args) -> int:
     key = module_key(args.module)
     print(f"Module {key}: {MODULES[key][1]}\n")
-    ok = run_tests(ROOT / "tests" / f"module{key}")
-    print("\nAll checks pass. Write it up in results/ and open a pull request." if ok
-          else "\nSome checks fail. Read the failure messages: each one names the rule it tests.")
+    result = run_tests(ROOT / "tests" / f"module{key}")
+    ok, skipped = result.wasSuccessful(), len(result.skipped)
+    if not ok:
+        print("\nSome checks fail. Read the failure messages: each one names the rule it tests.")
+    elif skipped:
+        reasons = sorted({reason for _, reason in result.skipped})
+        print(f"\n{result.testsRun - skipped} checks pass, but {skipped} were skipped and did not run:")
+        for reason in reasons:
+            print(f"  - {reason}")
+        print("Start what they need (see the lab), then check again. Skipped is not passed.")
+    else:
+        print("\nAll checks pass. Write it up in results/ and save it to Git (the lab's last stage).")
     return 0 if ok else 1
 
 
