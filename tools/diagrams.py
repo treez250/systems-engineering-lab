@@ -500,6 +500,28 @@ def m19() -> Diagram:
     return d
 
 
+def m20() -> Diagram:
+    d = Diagram(300, "Uneven packets in, one 20 ms frame out every 20 ms")
+    d.text(10, 45, "sent", "dg-t")
+    d.text(10, 95, "arrived", "dg-t")
+    d.text(10, 145, "played", "dg-t")
+    arrive = [8, 30, 22, 70, None, 95, 120, 118]
+    for i, a in enumerate(arrive):
+        x = 90 + i * 70
+        d.bar(x, 32, 40, 18, "dg-bar3")
+        if a is None:
+            d.text(x + 6, 96, "lost", "dg-lb")
+            d.bar(x, 132, 40, 18, "dg-barhot")
+        else:
+            d.bar(x + a * 0.4, 82, 40, 18, "dg-bar3" if a < 100 else "dg-barhot")
+            d.bar(x, 132, 40, 18, "dg-bar3" if a < 100 else "dg-barhot")
+    d.text(10, 200, "The buffer waits a fixed delay, then plays in order. Lost or too late: a concealed frame, not silence.", "dg-s")
+    d.text(10, 225, "Best delay: 40 ms on a LAN, 80 on broadband, 120 on busy Wi-Fi, 200 on 4G.", "dg-lb")
+    d.text(10, 250, "SIP sets the call up, SDP picks codecs, RTP carries 50 packets a second over UDP.", "dg-s")
+    d.text(10, 275, "G.711: 80 kbps each way on the wire. Opus at 24 kbps: 40.", "dg-s")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -521,6 +543,7 @@ DIAGRAMS = {
     "modules/17-cache-queue/diagram.svg": m17,
     "modules/18-security/diagram.svg": m18,
     "modules/19-deploys/diagram.svg": m19,
+    "modules/20-voice/diagram.svg": m20,
 }
 
 

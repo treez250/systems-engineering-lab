@@ -22,3 +22,4 @@
 | 17 | Caching and queues | 5 hours | [study](17-cache-queue/README.md) | [lab](17-cache-queue/lab.md) | [review](17-cache-queue/review.md) | [solution](17-cache-queue/solution.md) |
 | 18 | Security basics | 5 hours | [study](18-security/README.md) | [lab](18-security/lab.md) | [review](18-security/review.md) | [solution](18-security/solution.md) |
 | 19 | Containers and deploys | 4 and a half hours | [study](19-deploys/README.md) | [lab](19-deploys/lab.md) | [review](19-deploys/review.md) | [solution](19-deploys/solution.md) |
+| 20 | Real-time voice | 5 hours | [study](20-voice/README.md) | [lab](20-voice/lab.md) | [review](20-voice/review.md) | [solution](20-voice/solution.md) |

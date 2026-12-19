@@ -49,6 +49,7 @@ Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modu
 | 17 | [Caching and queues](modules/17-cache-queue/README.md) | Azure Architecture Center patterns, Kafka and Event Hubs | A cache with jitter and single flight; a peek-lock queue with dead-lettering; a replayable log | 5 hours | Stampede 50 queries to 1; 495 of 500 jobs done once despite crashes |
 | 18 | [Security basics](modules/18-security/README.md) | OWASP Top 10 and API Security Top 10 | Fixes for injection, cross-tenant access, password storage, forged tokens and brute force; a secret scanner | 5 hours | 0 of 5 attacks blocked to 5 of 5 |
 | 19 | [Containers and deploys](modules/19-deploys/README.md) | Azure Container Apps and Kubernetes docs | Graceful shutdown on SIGTERM; a gated canary with rollback; a production Dockerfile | 4 and a half hours | Broken release: 230 customer errors to 2 |
+| 20 | [Real-time voice](modules/20-voice/README.md) | RFC 3261, RFC 3550, the E-model, WebRTC | A jitter buffer, RFC 3550 jitter, and an adaptive buffer | 5 hours | Best delay: 40 ms on a LAN, 200 on 4G |
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
@@ -114,6 +115,7 @@ Each finished module becomes one pull request: problem, change, verification, li
 | 17 | | | |
 | 18 | | | |
 | 19 | | | |
+| 20 | | | |
 
 ## Author and license
 

@@ -60,6 +60,8 @@ MODULES = [
      'Fixes for injection, cross-tenant access, password storage, forged tokens and brute force; a secret scanner', '0 of 5 attacks blocked to 5 of 5'),
     ('19', '19-deploys', 'Containers and deploys: ship without dropping calls', 'Azure Container Apps and Kubernetes docs', "",
      'Graceful shutdown on SIGTERM; a gated canary with rollback; a production Dockerfile', 'Broken release: 230 customer errors to 2'),
+    ('20', '20-voice', 'Real-time voice: SIP, RTP, jitter and codecs', 'RFC 3261, RFC 3550, the E-model, WebRTC', "",
+     'A jitter buffer, RFC 3550 jitter, and an adaptive buffer', 'Best delay: 40 ms on a LAN, 200 on 4G'),
 ]
 sys.path.insert(0, str(ROOT / "tools"))
 import timing  # noqa: E402
