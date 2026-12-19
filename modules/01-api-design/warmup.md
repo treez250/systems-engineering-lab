@@ -54,7 +54,7 @@ Files you will change: `results/00-git.md`.
 3. Write `results/00-git.md` from memory, three short sections: what a commit is, why each module gets its own branch, and what must never be committed.
 4. Run `git status` and read it. Only your notes file should be listed.
 5. Stage only that file with `git add results/00-git.md`, run `git status` again, then commit it.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module00.test_git.GitTest

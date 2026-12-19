@@ -109,7 +109,7 @@
    "twists": [
     "Do it with three indexes instead of four, if you can, and say what you gave up.",
     "Write the partial index first and explain which rows it leaves out and why that makes it small.",
-    "Before applying, predict the plan type (index scan, index-only scan, bitmap) for each query. Check with `python3 labs/04-postgres/explain.py` afterwards."
+    "Before applying, predict the plan type (index scan, index-only scan, bitmap scan) for each query. Check afterwards with `python3 labs/04-postgres/explain.py --label rep`."
    ],
    "why": "Why not just add an index for every query?",
    "answer": "Every index has to be updated on every insert and update, and takes space and memory. The goal is the fewest indexes that serve the real queries."

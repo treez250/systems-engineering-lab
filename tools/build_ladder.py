@@ -73,7 +73,7 @@ def rep_card(key: str, round_no: int | None, here: str) -> str:
     for s in r["steps"]:
         lines.append(f"{step}. {s}")
         step += 1
-    lines += [f"{step}. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.", "",
+    lines += [f"{step}. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.", "",
               "   ```bash", f"   {test_command(key)}", "   ```", "",
               f"{step + 1}. Stop the timer. Say your answer out loud: **{r['why']}**", "",
               "   <details>", "   <summary>Then check it</summary>", "", f"   {r['answer']}", "", "   </details>", "",

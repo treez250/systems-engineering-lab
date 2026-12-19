@@ -81,7 +81,7 @@ Files you will change: `results/00-git.md`.
 3. Write `results/00-git.md` from memory, three short sections: what a commit is, why each module gets its own branch, and what must never be committed.
 4. Run `git status` and read it. Only your notes file should be listed.
 5. Stage only that file with `git add results/00-git.md`, run `git status` again, then commit it.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module00.test_git.GitTest
@@ -127,7 +127,7 @@ Files you will change: `apps/callhub/callhub/platform/idempotency.py`.
 5. Phase 1, claim, in its own transaction: look up the key for this tenant. Handle every case: expired row (delete it, carry on), no row (insert one marked in progress, with a lock time and an expiry), a different request body (400, key reused), completed (replay the saved status and body with the Idempotent-Replayed header), in progress and fresh (409 with Retry-After), in progress and stale (take it over).
 6. Phase 2, work, in a second transaction: run the operation, then mark the key row completed with the response status and body.
 7. Failure: if phase 2 raises anything, delete the in-progress row in a new transaction, then re-raise.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module01.test_idempotency.IdempotencyTest tests.module01.test_idempotency.RestartTest
@@ -174,7 +174,7 @@ Files you will change: `tools/archcheck.py`, `apps/callhub/callhub/calls/service
 6. In `billing/public.py`, inside `register_routes(app)`, subscribe to that event and record usage.
 7. In `billing/usage.py`, count calls from billing's own `usage_records` table, not from `call_sessions`.
 8. Run the checker again: it must print 0 violations because the code changed, not because you loosened the rules.
-9. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+9. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module02.test_boundaries.CheckerTest tests.module02.test_boundaries.CallHubBoundaryTest
@@ -220,7 +220,7 @@ Files you will change: `labs/03-latency/stats.py`, `apps/callhub/callhub/platfor
 5. `_acquire()`: take an idle connection, or open a new one if none is idle.
 6. `_release(conn)`: roll back any open transaction, then put it back, or close it if the queue is full.
 7. Use acquire and release in `read()` and `transaction()`. Keep the connection counter inside `connect()`.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module03.test_connection_reuse.ConnectionReuseTest tests.module03.test_stats.PercentileTest tests.module03.test_stats.ToolsUseYourStatsTest
@@ -250,7 +250,7 @@ Twists, one per round, in this order:
 
 1. Do it with three indexes instead of four, if you can, and say what you gave up.
 2. Write the partial index first and explain which rows it leaves out and why that makes it small.
-3. Before applying, predict the plan type (index scan, index-only scan, bitmap) for each query. Check with `python3 labs/04-postgres/explain.py` afterwards.
+3. Before applying, predict the plan type (index scan, index-only scan, bitmap scan) for each query. Check afterwards with `python3 labs/04-postgres/explain.py --label rep`.
 
 Files you will change: `labs/04-postgres/fixes.sql`.
 
@@ -274,7 +274,7 @@ Needs: Docker running. The database container keeps running between reps.
 4. In `labs/04-postgres/fixes.sql`, write at most four indexes that serve all five queries. One must be a partial index (for Q2). Q3 must be answerable from the index alone. Put a comment above each index naming the queries it serves.
 5. End the file with a statement that refreshes statistics and the visibility map for `call_sessions`.
 6. Apply it: `labs/04-postgres/psql.sh < labs/04-postgres/fixes.sql`.
-7. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+7. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module04.test_plans.IndexTest
@@ -320,7 +320,7 @@ Files you will change: `labs/05-slo/slo.py`.
 5. Write `error_budget`: how much of the allowed bad share is used.
 6. Write `burn_rate`: how fast the budget is being spent compared with the allowed rate.
 7. Write `firing_alerts`: each window covers events with `now - window * time_scale < ts <= now`, and a rule fires only when both of its windows burn faster than its threshold.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module05.test_slo.SliTest tests.module05.test_slo.AlertTest
@@ -366,7 +366,7 @@ Files you will change: `apps/callhub/callhub/calls/provider.py`, `apps/callhub/c
 5. Write `retry`: call the function; on an exception, re-raise if it was the last attempt, if it is not retryable, or if the circuit is open; otherwise sleep the backoff and try again. Never sleep after the last attempt.
 6. Write the circuit breaker with three states. Closed: count failures in a row, a success resets the count, open at the threshold. Open: refuse without calling until the reset time passes, then half open. Half open: let one call through; success closes, failure opens again.
 7. Use the injected clock and random function everywhere, never the real ones.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module06.test_resilience.BackoffTest tests.module06.test_resilience.RetryTest tests.module06.test_resilience.BreakerTest tests.module06.test_resilience.DialerTest
@@ -412,7 +412,7 @@ Files you will change: `apps/callhub/callhub/routing/validate.py`, `apps/callhub
 5. Add: every pattern compiles.
 6. Add: every pattern is fast on hostile input. Run the patterns in a child process with a time limit, kill it if it runs over, and have the child print which pattern it is on so you can name the culprit. Feed it long runs of letters that end in a way that makes the match fail.
 7. In `routing/rules.py`, make `reload()` run `problems()` first. If there are problems, keep the last good rules and record the error.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module07.test_validation.ValidateTest tests.module07.test_validation.LiveReloadTest tests.module07.test_validation.DeployTest
@@ -456,7 +456,7 @@ Files you will change: `apps/callhub/callhub/migrations/0008_destination_columns
 3. Expand: create migration `0008_destination_columns.sql` that adds the two new nullable destination columns, with no default.
 4. Dual write: in `calls/store.py`, add the parse and compose helpers, write the new columns on insert when the write mode is `both`, read from them in `to_json()` when the read mode is `new` and the row has a type, and add them to the column list.
 5. Backfill: in `labs/08-migration/backfill.py`, write `parse_destination`, `compose_destination`, `backfill_batch` and `verify`. Update only rows where the new type is still empty, so live writes are never overwritten and a re-run is harmless.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module08.test_migration.ParseTest tests.module08.test_migration.ExpandAndDualWriteTest tests.module08.test_migration.BackfillTest
@@ -501,7 +501,7 @@ Files you will change: `labs/09-capacity/admission.py`.
 4. `offer_many(items)`: all or nothing. If they do not all fit under the maximum depth, count one rejection and return False at once. Otherwise add them all and wake waiting workers.
 5. `take(timeout)`: wait until there is an item, or raise `queue.Empty` after the timeout.
 6. `retry_after_seconds(drain_per_second)`: the time for the queue to drain, rounded up, at least 1.
-7. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+7. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module09.test_backpressure.BoundedQueueTest tests.module09.test_backpressure.ServiceUnderOverloadTest
@@ -545,7 +545,7 @@ Files you will change: `tools/backup.py`, `tools/restore.py`.
 3. In `tools/backup.py`, write `backup()`: name the files by UTC time with milliseconds, open the source read-only, copy it with SQLite's backup API into a `.partial` file, switch the copy's journal mode to DELETE, read its row counts and schema versions, close both, rename to the final name, then write the manifest (file, sha256, bytes, created_at, schema versions, row counts) through a temporary name too.
 4. Write `prune()`: keep only the newest N backups, deleting each snapshot together with its manifest.
 5. In `tools/restore.py`, write `restore()`: check the sha256, refuse an existing target unless forced, copy to a staging name, run the integrity check and compare row counts, delete stale `-wal` and `-shm` files next to the target, then move the staging file into place. Raise `RestoreError` with a clear reason at the first failed check.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module10.test_backup_restore.BackupRestoreTest tests.module10.test_backup_restore.DependencyBudgetTest
@@ -591,7 +591,7 @@ Files you will change: `labs/11-cost/model.py`.
 5. Write `dedicated_monthly`: rented servers for the peak, bandwidth above the included quota, storage, people and migration spread over its months.
 6. Write `owned_monthly`: servers including spares priced over their life, colocation, transit, storage, people and migration.
 7. Write `recommend`: the cheapest option and all three totals.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module11.test_cost_model.ModelTest
@@ -638,7 +638,7 @@ Files you will change: `labs/12-mesh/traversal.py`.
 6. Switch on a pong: look up the id, record the round trip for that address, and pick the live address with the lowest round trip.
 7. Keepalive and fallback: with a direct path, ping only it every 500 ms; if it has not answered for 1.5 s, forget it, go back to the relay and search again.
 8. Slow retries: after the 5-second search, keep pinging every 2 s.
-9. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+9. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module12.test_traversal.MatrixTest tests.module12.test_traversal.ResilienceTest tests.module12.test_traversal.RuleTest
@@ -684,7 +684,7 @@ Files you will change: `labs/13-databases/stores.py`.
 5. Rollup: `build_rollup` creates one row per queue per day, and `minutes_by_queue` reads only that table.
 6. Cache: `TTLCache` keeps entries with an expiry time, drops expired ones on read, moves hits to the end, and evicts from the front past the maximum size.
 7. Vectors: `embed` averages the known word vectors and scales to length 1, `cosine` is the dot product over both lengths, and `top_k` ranks every document.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module13.test_stores.StoreTest tests.module13.test_stores.CacheTest
@@ -731,7 +731,7 @@ Files you will change: `labs/14-storage-engine/kvstore.py`.
 6. delete: append a tombstone and remove the key from the index.
 7. Recovery on open: read the whole file, walk the records, stop at the first record that runs past the end or fails its CRC, truncate there, and let later records for a key replace earlier ones.
 8. compact: write every live record to a new file, fsync it, replace the data file atomically, reopen and rebuild. Delete any leftover compaction file on open.
-9. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+9. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module14.test_kvstore.LogKVTest
@@ -775,7 +775,7 @@ Files you will change: `labs/15-transactions/credits.py`, `labs/15-transactions/
 3. `spend_atomic`: one conditional UPDATE that spends only if the balance is high enough, and returns whether exactly one row changed.
 4. `spend_optimistic`: read the balance and version, stop if too low, do the request's work, then update only if the version is unchanged. If nothing changed, wait a random short time and try again.
 5. `Router.read`: the session must see at least the newest of its last write and last read. Pick at random among replicas that have applied that far, or use the primary if none has. After the read, raise the session's last-read mark.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module15.test_transactions.CreditsTest tests.module15.test_transactions.ReplicationTest
@@ -830,7 +830,7 @@ Needs: Docker running, and the lab Python from `./lab venv` (create it once; it 
 6. `tenants_with_feature`: query the nested feature list with dot notation.
 7. `minutes_by_queue`: an aggregation that matches the tenant and date range, groups by queue summing durations, and converts to minutes.
 8. `add_event`: push an event onto the call's event list, keeping only the newest N.
-9. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+9. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub var/venv/bin/python -m unittest tests.module16.test_docstore.DocStoreTest
@@ -884,7 +884,7 @@ Needs: Docker running for Redis, and the lab Python from `./lab venv`.
 6. `invalidate`: delete the key.
 7. Queue `receive`: in one immediate transaction, take the oldest visible message. If it has been delivered too many times, move it to the dead letters and look again. Otherwise hide it for the lock time, count the delivery, commit and return it.
 8. `ack` deletes the message. `fail` makes it visible again at once.
-9. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+9. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub var/venv/bin/python -m unittest tests.module17.test_cache_queue.CacheTest tests.module17.test_cache_queue.QueueTest tests.module17.test_cache_queue.RedisTest
@@ -930,7 +930,7 @@ Files you will change: `labs/18-security/handlers.py`.
 5. `hash_password` and `verify_password`: a random 16-byte salt, PBKDF2 with SHA-256 at the set iterations, a stored string with algorithm, iterations, salt and hash, and a constant-time comparison on verify.
 6. `verify_token`: refuse any algorithm but HS256, compare signatures in constant time, and refuse a missing or past expiry.
 7. `RateLimiter`: a token bucket per key that refills over time up to its capacity, spends one token per request, and is guarded by a lock.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module18.test_security.HandlerTest tests.module18.test_security.AttackTest
@@ -974,7 +974,7 @@ Files you will change: `apps/callhub/callhub/platform/lifecycle.py`, `labs/19-de
 3. In `platform/lifecycle.py`, make `install` register a SIGTERM handler. In the handler: return if already draining; set draining; start a thread that waits while requests are in flight (up to the grace period), then shuts the server down.
 4. In `labs/19-deploys/rollout.py`, write the canary: for each step, set the traffic weights between v1 and v2, run the step's requests, and compute v2's error rate for that step.
 5. If a step is above the allowed error rate, send all traffic back to v1 and report rolled back. After the last step, report promoted.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module19.test_deploys.GracefulShutdownTest tests.module19.test_deploys.CanaryTest
@@ -1018,7 +1018,7 @@ Files you will change: `labs/20-voice/jitter.py`.
 3. `JitterBuffer.push`: ignore duplicates, drop and count packets that arrive later than their send time plus the buffer delay, and store the rest by sequence number.
 4. `JitterBuffer.play`: work out which sequence number is due now, return it as audio if you have it, or as concealed if you do not, and count both.
 5. `interarrival_jitter`: walk consecutive arrivals, compute the difference between arrival spacing and send spacing, and smooth it with the RFC 3550 formula (one sixteenth of the change each time).
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module20.test_voice.JitterBufferTest tests.module20.test_voice.InterarrivalJitterTest

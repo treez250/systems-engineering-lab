@@ -55,7 +55,7 @@ Files you will change: `results/00-git.md`.
 3. Write `results/00-git.md` from memory, three short sections: what a commit is, why each module gets its own branch, and what must never be committed.
 4. Run `git status` and read it. Only your notes file should be listed.
 5. Stage only that file with `git add results/00-git.md`, run `git status` again, then commit it.
-6. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+6. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module00.test_git.GitTest
@@ -100,7 +100,7 @@ Files you will change: `apps/callhub/callhub/platform/idempotency.py`.
 5. Phase 1, claim, in its own transaction: look up the key for this tenant. Handle every case: expired row (delete it, carry on), no row (insert one marked in progress, with a lock time and an expiry), a different request body (400, key reused), completed (replay the saved status and body with the Idempotent-Replayed header), in progress and fresh (409 with Retry-After), in progress and stale (take it over).
 6. Phase 2, work, in a second transaction: run the operation, then mark the key row completed with the response status and body.
 7. Failure: if phase 2 raises anything, delete the in-progress row in a new transaction, then re-raise.
-8. Run the checks again. Every test must say `ok`; the last line must be `OK`. A failure message names the rule you missed.
+8. Run the checks again. Every test must say `ok`, and the last line must be exactly `OK`. `OK (skipped=...)` is not a pass: it means a database is not running. A failure message names the rule you missed.
 
    ```bash
    PYTHONPATH=apps/callhub python3 -m unittest tests.module01.test_idempotency.IdempotencyTest tests.module01.test_idempotency.RestartTest

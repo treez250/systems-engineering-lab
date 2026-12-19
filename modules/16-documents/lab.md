@@ -6,6 +6,7 @@ You need Docker (for MongoDB) and the lab's optional Python packages. The MongoD
 
 **Warm-up first:** about 6 h 8 min. Rebuild modules 0 to 15 from memory before you start: follow [the warm-up](warmup.md).
 
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.
