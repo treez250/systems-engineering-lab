@@ -54,6 +54,8 @@ MODULES = [
      'No overspending under 20 concurrent requests; replica reads that never go stale; write skew on PostgreSQL', '4,740 free credits to 0; 4,906 stale reads to 0'),
     ('16', '16-documents', 'Document databases: MongoDB, Cosmos DB and modeling documents', 'MongoDB schema patterns, Azure Cosmos DB docs', "",
      'Validation, compound and TTL indexes, aggregation, bounded arrays on real MongoDB; Atlas or Cosmos DB stage', 'COLLSCAN of 20,000 to an index walk of 20'),
+    ('17', '17-cache-queue', 'Caching and queues: protect the database, never lose a job', 'Azure Architecture Center patterns, Kafka and Event Hubs', "",
+     'A cache with jitter and single flight; a peek-lock queue with dead-lettering; a replayable log', 'Stampede 50 queries to 1; 495 of 500 jobs done once despite crashes'),
 ]
 sys.path.insert(0, str(ROOT / "tools"))
 import timing  # noqa: E402

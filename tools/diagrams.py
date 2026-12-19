@@ -448,6 +448,25 @@ def m16() -> Diagram:
     return d
 
 
+def m17() -> Diagram:
+    d = Diagram(300, "A cache in front of the database; a queue behind it")
+    d.box("app", 10, 40, 130, 60, "CallHub", "every call")
+    d.box("cache", 190, 20, 170, 56, "Cache (Redis)", "TTL + jitter", "hot")
+    d.store("db", 190, 110, 170, 70, "Database", "20 ms per query")
+    d.arrow("app", "cache", "1. look here", label_xy=(165, 36))
+    d.arrow("app", "db", "2. on a miss, once", sides=("b", "l"), via=[(75, 145)], label_xy=(118, 166))
+    d.box("q", 430, 30, 170, 56, "Queue (Service Bus)", "peek-lock, retries")
+    d.box("w", 640, 30, 110, 56, "Workers", "idempotent")
+    d.box("dlq", 430, 120, 170, 50, "Dead-letter queue", "for a human", "hot")
+    d.arrow("app", "q", "jobs", sides=("t", "t"), via=[(75, 10), (515, 10)], label_xy=(300, 6))
+    d.arrow("q", "w")
+    d.arrow("q", "dlq", "too many failures", "bad", sides=("b", "t"), label_xy=(570, 110))
+    d.box("log", 430, 210, 320, 56, "Log (Event Hubs): call events", "billing, analytics, audit read independently")
+    d.text(10, 262, "Stampede: 50 cold requests -> 1 query.", "dg-lb")
+    d.text(10, 282, "Queue: 495 of 500 done once; 5 poison parked.", "dg-s")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -466,6 +485,7 @@ DIAGRAMS = {
     "modules/14-storage-engine/diagram.svg": m14,
     "modules/15-transactions/diagram.svg": m15,
     "modules/16-documents/diagram.svg": m16,
+    "modules/17-cache-queue/diagram.svg": m17,
 }
 
 

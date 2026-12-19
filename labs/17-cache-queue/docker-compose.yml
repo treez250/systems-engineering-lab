@@ -1,0 +1,9 @@
+# Redis for module 17. Local practice only: no password, bound to this machine.
+#   docker compose -f labs/17-cache-queue/docker-compose.yml up -d
+#   docker compose -f labs/17-cache-queue/docker-compose.yml down
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
