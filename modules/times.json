@@ -217,5 +217,17 @@
     ],
     "challenge": 45,
     "review": 25
+  },
+  "18": {
+    "study": 50,
+    "stages": [
+      15,
+      25,
+      90,
+      30,
+      10
+    ],
+    "challenge": 45,
+    "review": 25
   }
 }

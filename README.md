@@ -47,6 +47,7 @@ Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modu
 | 15 | [Transactions and replication](modules/15-transactions/README.md) | Designing Data-Intensive Applications, PostgreSQL docs | No overspending under 20 concurrent requests; replica reads that never go stale; write skew on PostgreSQL | 4 and a half hours | 4,740 free credits to 0; 4,906 stale reads to 0 |
 | 16 | [MongoDB and Cosmos DB](modules/16-documents/README.md) | MongoDB schema patterns, Azure Cosmos DB docs | Validation, compound and TTL indexes, aggregation, bounded arrays on real MongoDB; Atlas or Cosmos DB stage | 4 and a half hours | COLLSCAN of 20,000 to an index walk of 20 |
 | 17 | [Caching and queues](modules/17-cache-queue/README.md) | Azure Architecture Center patterns, Kafka and Event Hubs | A cache with jitter and single flight; a peek-lock queue with dead-lettering; a replayable log | 5 hours | Stampede 50 queries to 1; 495 of 500 jobs done once despite crashes |
+| 18 | [Security basics](modules/18-security/README.md) | OWASP Top 10 and API Security Top 10 | Fixes for injection, cross-tenant access, password storage, forged tokens and brute force; a secret scanner | 5 hours | 0 of 5 attacks blocked to 5 of 5 |
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
@@ -110,6 +111,7 @@ Each finished module becomes one pull request: problem, change, verification, li
 | 15 | | | |
 | 16 | | | |
 | 17 | | | |
+| 18 | | | |
 
 ## Author and license
 

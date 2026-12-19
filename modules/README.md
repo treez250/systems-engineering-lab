@@ -20,3 +20,4 @@
 | 15 | Transactions and replication | 4 and a half hours | [study](15-transactions/README.md) | [lab](15-transactions/lab.md) | [review](15-transactions/review.md) | [solution](15-transactions/solution.md) |
 | 16 | MongoDB and Cosmos DB | 4 and a half hours | [study](16-documents/README.md) | [lab](16-documents/lab.md) | [review](16-documents/review.md) | [solution](16-documents/solution.md) |
 | 17 | Caching and queues | 5 hours | [study](17-cache-queue/README.md) | [lab](17-cache-queue/lab.md) | [review](17-cache-queue/review.md) | [solution](17-cache-queue/solution.md) |
+| 18 | Security basics | 5 hours | [study](18-security/README.md) | [lab](18-security/lab.md) | [review](18-security/review.md) | [solution](18-security/solution.md) |

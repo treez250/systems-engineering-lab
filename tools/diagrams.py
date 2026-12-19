@@ -467,6 +467,21 @@ def m17() -> Diagram:
     return d
 
 
+def m18() -> Diagram:
+    d = Diagram(300, "Five attacks, and the layer that stops each one")
+    rows = [("x' OR 1=1 --", "parameterized query", "search"), ("/recordings/2", "AND tenant = ?", "lookup"),
+            ("stolen backup", "salted, slow hash", "storage"), ("alg: none", "server picks HS256", "tokens"),
+            ("10,000 guesses", "token bucket", "sign-in")]
+    for i, (attack, fix, where) in enumerate(rows):
+        y = 20 + i * 52
+        d.box(f"a{i}", 10, y, 200, 40, attack, "", "hot")
+        d.box(f"f{i}", 300, y, 220, 40, fix, "")
+        d.arrow(f"a{i}", f"f{i}", "blocked by", label_xy=(255, y + 14))
+        d.text(540, y + 25, where, "dg-s")
+    d.text(10, 290, "Azure layers: Entra ID, Key Vault + managed identity, API Management, Front Door WAF.")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -486,6 +501,7 @@ DIAGRAMS = {
     "modules/15-transactions/diagram.svg": m15,
     "modules/16-documents/diagram.svg": m16,
     "modules/17-cache-queue/diagram.svg": m17,
+    "modules/18-security/diagram.svg": m18,
 }
 
 

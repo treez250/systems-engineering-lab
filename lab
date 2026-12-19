@@ -40,13 +40,14 @@ MODULES = {
     "15": ("15-transactions", "Transactions and replication"),
     "16": ("16-documents", "MongoDB and Cosmos DB"),
     "17": ("17-cache-queue", "Caching and queues"),
+    "18": ("18-security", "Security basics"),
 }
 
 
 def module_key(value: str) -> str:
     key = value.zfill(2)
     if key not in MODULES:
-        raise SystemExit(f"Unknown module {value}. Use 00 to 17.")
+        raise SystemExit(f"Unknown module {value}. Use 00 to 18.")
     return key
 
 
