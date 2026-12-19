@@ -1,0 +1,17 @@
+# Postgres for module 04. Local practice only: the password is not a secret.
+#   docker compose -f labs/04-postgres/docker-compose.yml up -d
+#   docker compose -f labs/04-postgres/docker-compose.yml down -v   # stop and delete the data
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: callhub_lab
+    ports:
+      - "127.0.0.1:55432:5432"
+    command: ["postgres", "-c", "shared_buffers=256MB", "-c", "track_io_timing=on"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""The workshop's one command. Run ./lab with no arguments for help.
+
+Needs Python 3.11 or newer. No packages to install.
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import filecmp
+import os
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+APP = ROOT / "apps" / "callhub"
+sys.path.insert(0, str(APP))
+sys.path.insert(0, str(ROOT))
+
+MODULES = {
+    "01": ("01-api-design", "Stripe: API design"),
+    "02": ("02-modular-monolith", "Shopify: modular monolith"),
+    "03": ("03-latency", "Jeff Dean: latency numbers"),
+    "04": ("04-postgres-performance", "Figma: scaling Postgres"),
+    "05": ("05-slos", "Google: SRE and SLOs"),
+    "06": ("06-chaos", "Netflix: chaos engineering"),
+    "07": ("07-incidents", "Cloudflare: incident postmortems"),
+    "08": ("08-live-migrations", "Discord: database migrations"),
+    "09": ("09-capacity", "WhatsApp: scale with a small team"),
+    "10": ("10-boring-stack", "Zerodha: a boring tech stack"),
+    "11": ("11-cloud-costs", "37signals: leaving the cloud"),
+}
+
+
+def module_key(value: str) -> str:
+    key = value.zfill(2)
+    if key not in MODULES:
+        raise SystemExit(f"Unknown module {value}. Use 01 to 11.")
+    return key
+
+
+def env_with_path() -> dict[str, str]:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join([str(APP), str(ROOT), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
+    return env
+
+
+def run_tests(start: Path, verbosity: int = 2) -> bool:
+    suite = unittest.defaultTestLoader.discover(str(start), top_level_dir=str(ROOT))
+    result = unittest.TextTestRunner(verbosity=verbosity).run(suite)
+    return result.wasSuccessful()
+
+
+def cmd_setup(args) -> int:
+    return subprocess.call([sys.executable, "-m", "callhub", "seed"], env=env_with_path(), cwd=ROOT)
+
+
+def cmd_serve(args) -> int:
+    extra = []
+    if args.port:
+        extra += ["--port", str(args.port)]
+    if args.no_workers:
+        extra.append("--no-workers")
+    return subprocess.call([sys.executable, "-m", "callhub", "serve", *extra], env=env_with_path(), cwd=ROOT)
+
+
+def cmd_test(args) -> int:
+    return 0 if run_tests(ROOT / "tests" / "core") else 1
+
+
+def cmd_check(args) -> int:
+    key = module_key(args.module)
+    print(f"Module {key}: {MODULES[key][1]}\n")
+    ok = run_tests(ROOT / "tests" / f"module{key}")
+    print("\nAll checks pass. Write it up in results/ and open a pull request." if ok
+          else "\nSome checks fail. Read the failure messages: each one names the rule it tests.")
+    return 0 if ok else 1
+
+
+def cmd_progress(args) -> int:
+    print(f"{'Module':<8}{'Topic':<36}Checks")
+    for key, (slug, title) in MODULES.items():
+        suite = unittest.defaultTestLoader.discover(str(ROOT / "tests" / f"module{key}"), top_level_dir=str(ROOT))
+        with open(os.devnull, "w") as sink:
+            result = unittest.TextTestRunner(stream=sink, verbosity=0).run(suite)
+        total = result.testsRun
+        failed = len({getattr(test, "test_case", test).id() for test, _ in result.failures + result.errors})
+        skipped = len(result.skipped)
+        if total and skipped == total:
+            mark = "skipped (see module notes)"
+        elif failed == 0:
+            mark = f"done ({total - skipped} passing)"
+        else:
+            mark = f"{total - skipped - failed} of {total - skipped} passing"
+        print(f"{key:<8}{title:<36}{mark}")
+    return 0
+
+
+def solution_files(key: str) -> list[tuple[Path, Path]]:
+    base = ROOT / "solutions" / MODULES[key][0] / "files"
+    pairs = []
+    for source in sorted(p for p in base.rglob("*") if p.is_file()):
+        pairs.append((source, ROOT / source.relative_to(base)))
+    return pairs
+
+
+def cmd_solution(args) -> int:
+    key = module_key(args.module)
+    slug = MODULES[key][0]
+    pairs = solution_files(key)
+    print(f"Reference solution for module {key}. Explanation: modules/{slug}/solution.md\n")
+    changed = []
+    for source, target in pairs:
+        if target.exists() and filecmp.cmp(source, target, shallow=False):
+            continue
+        changed.append((source, target))
+        old = target.read_text().splitlines(keepends=True) if target.exists() else []
+        new = source.read_text().splitlines(keepends=True)
+        rel = str(target.relative_to(ROOT))
+        sys.stdout.writelines(difflib.unified_diff(old, new, f"yours/{rel}", f"reference/{rel}"))
+    if not changed:
+        print("Your files already match the reference.")
+        return 0
+    if not args.apply:
+        print(f"\n{len(changed)} file(s) differ. To copy the reference over yours: ./lab solution {key} --apply")
+        print("Commit your own work first. --apply overwrites these files.")
+        return 0
+    for source, target in changed:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        print(f"applied {target.relative_to(ROOT)}")
+    return 0
+
+
+def cmd_reset(args) -> int:
+    var = ROOT / "var"
+    if var.exists():
+        shutil.rmtree(var)
+        print("Removed var/ (local database, logs and backups).")
+    else:
+        print("Nothing to remove.")
+    return 0
+
+
+def cmd_workshop(args) -> int:
+    return subprocess.call([sys.executable, str(ROOT / "tools" / "build_workshop.py")], cwd=ROOT)
+
+
+def cmd_helper(script: str):
+    def run(args) -> int:
+        return subprocess.call([sys.executable, str(ROOT / "labs" / "common" / script), *args.rest], env=env_with_path(), cwd=ROOT)
+    return run
+
+
+def cmd_doctor(args) -> int:
+    import sqlite3
+    ok = sys.version_info >= (3, 11)
+    print(f"Python  {sys.version.split()[0]:<10} {'ok' if ok else 'needs 3.11 or newer'}")
+    print(f"SQLite  {sqlite3.sqlite_version:<10} ok")
+    for tool in ("git", "docker", "psql"):
+        path = shutil.which(tool)
+        note = "ok" if path else ("optional: module 04 uses it" if tool != "git" else "needed to track your work")
+        print(f"{tool:<8}{'found' if path else 'missing':<11}{note}")
+    return 0 if ok else 1
+
+
+HELPERS = {"fake-provider": "fake_provider.py", "receiver": "receiver.py", "load": "loadgen.py"}
+
+
+def main() -> int:
+    if len(sys.argv) > 1 and sys.argv[1] in HELPERS:  # pass every other argument straight through
+        script = ROOT / "labs" / "common" / HELPERS[sys.argv[1]]
+        return subprocess.call([sys.executable, str(script), *sys.argv[2:]], env=env_with_path(), cwd=ROOT)
+    parser = argparse.ArgumentParser(prog="./lab", description="Systems engineering lab")
+    sub = parser.add_subparsers(dest="command", required=True, metavar="command")
+    sub.add_parser("setup", help="create the database and two demo tenants").set_defaults(fn=cmd_setup)
+    serve = sub.add_parser("serve", help="run CallHub on http://127.0.0.1:8080")
+    serve.add_argument("--port", type=int)
+    serve.add_argument("--no-workers", action="store_true")
+    serve.set_defaults(fn=cmd_serve)
+    sub.add_parser("test", help="run the core tests (these always pass on a clean checkout)").set_defaults(fn=cmd_test)
+    check = sub.add_parser("check", help="run one module's acceptance checks, e.g. ./lab check 01")
+    check.add_argument("module")
+    check.set_defaults(fn=cmd_check)
+    sub.add_parser("progress", help="show which modules pass their checks").set_defaults(fn=cmd_progress)
+    solution = sub.add_parser("solution", help="compare your files with the reference solution")
+    solution.add_argument("module")
+    solution.add_argument("--apply", action="store_true", help="copy the reference over your files")
+    solution.set_defaults(fn=cmd_solution)
+    sub.add_parser("reset", help="delete var/ (database, logs, backups)").set_defaults(fn=cmd_reset)
+    sub.add_parser("workshop", help="rebuild the workshop site in workshop/").set_defaults(fn=cmd_workshop)
+    sub.add_parser("doctor", help="check your tools").set_defaults(fn=cmd_doctor)
+    for name, script, text in (
+        ("fake-provider", "fake_provider.py", "run the fake carrier (modules 06, 07)"),
+        ("receiver", "receiver.py", "run a webhook receiver (modules 01, 06)"),
+        ("load", "loadgen.py", "generate traffic against CallHub"),
+    ):
+        helper = sub.add_parser(name, help=text)
+        helper.add_argument("rest", nargs=argparse.REMAINDER)
+        helper.set_defaults(fn=cmd_helper(script))
+    args = parser.parse_args()
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

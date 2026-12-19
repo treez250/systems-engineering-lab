@@ -1,0 +1,10 @@
+{
+  "_instructions": "Fill in every field from the evidence in data/. Times are UTC, HH:MM:SS. Then run ./lab check 07.",
+  "impact_start": null,
+  "impact_end": null,
+  "detected_at": null,
+  "minutes_to_detect": null,
+  "calls_delayed_over_60s": null,
+  "worst_affected_tenant": null,
+  "did_the_1355_deploy_cause_it": null
+}

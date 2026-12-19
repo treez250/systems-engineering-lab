@@ -1,0 +1,102 @@
+# Systems engineering lab
+
+Eleven hands-on modules on how real systems stay correct, fast and recoverable, each one built, broken and measured on a small call-session platform that runs on your laptop.
+
+Read the idea. Break the system on purpose. Fix it. Prove the fix with numbers.
+
+![CallHub, the system you build and break](docs/architecture/callhub.svg)
+
+## Start in one minute
+
+You need Python 3.11 or newer. Nothing to install.
+
+```bash
+./lab doctor     # check your tools
+./lab setup      # create the database and two demo tenants
+./lab serve      # CallHub on http://127.0.0.1:8080
+```
+
+In a second terminal:
+
+```bash
+./lab test       # the core tests, which always pass on a clean checkout
+./lab progress   # which modules you have finished
+```
+
+Then open `workshop/index.html` in a browser, or start with [Module 1](modules/01-api-design/README.md).
+
+## The modules
+
+| # | Module | Inspired by | You build | Proof |
+|---|---|---|---|---|
+| 1 | [API design that survives retries](modules/01-api-design/README.md) | Stripe | Idempotency keys; date-based versions | 20 racing retries create 1 call |
+| 2 | [A modular monolith with enforced boundaries](modules/02-modular-monolith/README.md) | Shopify | An import checker; events instead of a cycle | 2 violations found, 0 left |
+| 3 | [Latency: measure before you guess](modules/03-latency/README.md) | Jeff Dean | Percentiles; a benchmark; one justified fix | Health check 649 us to 106 us |
+| 4 | [Postgres performance](modules/04-postgres-performance/README.md) | Figma | Four indexes for five queries; keyset paging | 5,648 pages read to 25 |
+| 5 | [SLOs and burn-rate alerts](modules/05-slos/README.md) | Google SRE | An SLO calculator, alerts, a report | Pages only when it matters |
+| 6 | [Chaos engineering](modules/06-chaos/README.md) | Netflix | Timeouts, jittered retries, a circuit breaker | 4 failing experiments pass |
+| 7 | [Incidents and postmortems](modules/07-incidents/README.md) | Cloudflare | A live outage, its postmortem, config validation | The bad config is refused |
+| 8 | [Live migrations](modules/08-live-migrations/README.md) | Discord | Expand and contract with a resumable backfill | 200,000 rows moved, 0 failed writes |
+| 9 | [Capacity and backpressure](modules/09-capacity/README.md) | WhatsApp | A bounded queue with honest 429s | p99 held near 520 ms at 2x load |
+| 10 | [A boring stack you can restore](modules/10-boring-stack/README.md) | Zerodha | Verified backups and a timed restore drill | A damaged backup is refused |
+| 11 | [Cloud, rented or owned](modules/11-cloud-costs/README.md) | 37signals | A cost model and a decision memo | Shows when the answer flips |
+
+The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
+
+Suggested order: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11. Each module stands alone. If you skip one that another builds on, `./lab solution NN --apply` fills it in.
+
+## How every module works
+
+| Part | File | What you do |
+|---|---|---|
+| Study guide | `README.md` | The problem as a story, vocabulary, the mechanism, costs, failure modes, reading list |
+| Diagram | `diagram.svg` | Where state lives and what happens when something fails |
+| Guided lab | `lab.md` | Four stages: run the baseline, trigger the problem, implement the change, measure and explain |
+| Challenge | end of `lab.md` | A variation with less help |
+| Checks | `tests/moduleNN/` | `./lab check NN`. Each test name states one rule |
+| Reference | `solution.md`, `solutions/` | `./lab solution NN` shows a diff and changes nothing |
+| Review | `review.md` | Cheat sheet, flashcards, interview questions, a decision record, a portfolio write-up |
+
+Each finished module makes a good pull request: problem, change, verification, limits. The template is in `.github/PULL_REQUEST_TEMPLATE.md`.
+
+## What is in the repository
+
+| Path | Contents |
+|---|---|
+| `apps/callhub/` | CallHub: a call-session and webhook platform, standard library only |
+| `modules/` | The eleven study guides, labs and reviews |
+| `labs/` | Experiment harnesses, load generators, fake carrier and webhook receiver |
+| `tests/` | `core/` always passes; `moduleNN/` passes when you finish module NN |
+| `solutions/` | Reference solutions, applied only on request |
+| `docs/` | API contract, decision records, postmortems, runbooks, SLOs, operations |
+| `benchmarks/`, `results/` | How to measure, and where your measurements go |
+| `workshop/` | The same course as a website. Rebuild with `./lab workshop` |
+| `tools/` | The boundary checker, backup and restore, the diagram and site builders |
+
+## Ground rules
+
+- **Every number is measured** and comes with its machine, versions and command.
+- **Every lab says what it does not prove.**
+- **No dependencies** in CallHub. Module 4 uses Postgres through Docker and `psql`.
+- **Synthetic data only.** No real customers, numbers or people anywhere.
+- **The labs clean up after themselves.** `./lab reset` deletes `var/`. Module 4 ends with `docker compose ... down -v`.
+
+## My progress
+
+| Module | Checks | Write-up | Pull request |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
+| 6 | | | |
+| 7 | | | |
+| 8 | | | |
+| 9 | | | |
+| 10 | | | |
+| 11 | | | |
+
+## Credits
+
+The modules are inspired by public engineering writing from Stripe, Shopify, Figma, Google, Netflix, Cloudflare, Discord, WhatsApp, Zerodha and 37signals, and by Jeff Dean's latency numbers. Each module links its sources. This project is not affiliated with any of them. All code, exercises and numbers here are original.

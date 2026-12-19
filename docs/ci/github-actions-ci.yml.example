@@ -1,0 +1,22 @@
+# Example CI workflow. It is NOT active: it lives outside .github/workflows on purpose.
+#
+# GitHub Actions is switched off for this repository. Running CI costs build minutes.
+# To turn it on later: decide on a minute budget, copy this file to
+# .github/workflows/ci.yml, and enable Actions in the repository settings.
+#
+# It runs only on pull requests to main, not on every push to every branch.
+name: ci
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: ./lab test
+      - run: python3 tools/archcheck.py

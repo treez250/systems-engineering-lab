@@ -1,0 +1,15 @@
+-- MODULE 04 (Figma: scaling Postgres) - your indexes go here.
+--
+-- For each query in queries.sql:
+--   1. Read its plan:   python3 labs/04-postgres/explain.py --label before
+--   2. Write ONE index below that serves it. Say which query it is for.
+--   3. Apply:           labs/04-postgres/psql.sh < labs/04-postgres/fixes.sql
+--   4. Compare:         python3 labs/04-postgres/explain.py --label after
+--   5. Count the cost:  labs/04-postgres/psql.sh < labs/04-postgres/costs.sql
+--
+-- Hints, in order of usefulness:
+--   * An index on (a, b) serves "WHERE a = ? ORDER BY b".
+--   * A partial index (... WHERE status IN (...)) stays small when few rows match.
+--   * INCLUDE (column) can let Postgres answer from the index alone.
+--   * LIKE 'prefix%' needs text_pattern_ops unless the database uses the C collation.
+--   * No index makes OFFSET 100000 cheap. That is the challenge.

@@ -1,0 +1,10 @@
+{
+  "version": 4,
+  "default_queue": "general",
+  "rules": [
+    {"name": "toll-free-support", "pattern": "^\\+1(800|888|877)", "queue": "support"},
+    {"name": "uk-numbers", "pattern": "^\\+44", "queue": "emea"},
+    {"name": "named-queues", "pattern": "^queue:", "queue": "direct"},
+    {"name": "partner-sip", "pattern": "^sip:([a-z0-9]+\\.?)+@partner\\.example$", "queue": "partners"}
+  ]
+}

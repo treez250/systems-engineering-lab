@@ -1,0 +1,15 @@
+{
+  "package": "callhub",
+  "public_entry": "public",
+  "open_modules": ["platform"],
+  "root_files": ["__init__.py", "__main__.py", "app.py"],
+  "modules": {
+    "platform":      {"may_import": []},
+    "tenants":       {"may_import": ["platform"]},
+    "routing":       {"may_import": ["platform"]},
+    "notifications": {"may_import": ["platform", "tenants"]},
+    "billing":       {"may_import": ["platform"]},
+    "calls":         {"may_import": ["platform", "tenants", "notifications", "routing"]},
+    "analytics":     {"may_import": ["platform"]}
+  }
+}

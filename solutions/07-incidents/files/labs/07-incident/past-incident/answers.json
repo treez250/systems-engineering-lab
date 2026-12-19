@@ -1,0 +1,10 @@
+{
+  "_instructions": "REFERENCE ANSWERS. How each was found: modules/07-incidents/solution.md",
+  "impact_start": "14:02:17",
+  "impact_end": "14:30:32",
+  "detected_at": "14:09:40",
+  "minutes_to_detect": 7.4,
+  "calls_delayed_over_60s": 123,
+  "worst_affected_tenant": "acme-health",
+  "did_the_1355_deploy_cause_it": false
+}

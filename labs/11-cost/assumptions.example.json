@@ -1,0 +1,10 @@
+{
+  "_read_me": "Illustrative round numbers chosen to make the arithmetic easy to follow. They are NOT market prices. Copy this file, replace every number with a quote or measurement you can cite, and write the source next to it in your memo.",
+  "workload": {"peak_rps": 300, "avg_rps": 60, "storage_tb": 4, "egress_tb_month": 10},
+  "staffing": {"loaded_cost_per_engineer_month": 15000, "cloud_ops_fte": 0.5, "dedicated_ops_fte": 1.0, "owned_ops_fte": 1.5},
+  "availability": {"sites": 2, "headroom": 0.3},
+  "cloud": {"compute_per_avg_rps_month": 40, "managed_db_month": 3000, "storage_per_tb_month": 25, "egress_per_tb": 90, "multi_site_premium": 0.25},
+  "dedicated": {"server_month": 400, "servers_per_100_rps": 1, "bandwidth_included_tb_per_server": 20, "extra_tb": 5, "storage_per_tb_month": 10},
+  "owned": {"server_capex": 9000, "servers_per_100_rps": 1, "amortize_months": 60, "colo_per_server_month": 150, "transit_per_tb": 2, "storage_capex_per_tb": 300, "spares_ratio": 0.2},
+  "migration": {"one_time_cost": 60000, "months_to_amortize": 24}
+}

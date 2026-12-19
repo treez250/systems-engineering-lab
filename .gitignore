@@ -1,0 +1,11 @@
+# Local state the labs create. Never commit it.
+var/
+__pycache__/
+*.pyc
+.DS_Store
+.venv/
+*.db
+*.db-wal
+*.db-shm
+*.partial
+*.restoring

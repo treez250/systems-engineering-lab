@@ -1,0 +1,3 @@
+2026-03-06T11:40:12Z deployed callhub 2026.03.06-1 (docs: webhook guide typo)
+2026-03-06T13:55:03Z deployed callhub 2026.03.06-2 (billing: new wording on invoice PDF footer)
+2026-03-06T14:21:05Z rolled back callhub to 2026.03.06-1 (suspected billing deploy)

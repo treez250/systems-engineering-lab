@@ -1,0 +1,7 @@
+2026-03-06T14:13:31Z on-call paged manually by support (no alert fired)
+2026-03-06T14:15:20Z on-call: API dashboards green, p99 under 12 ms, no 5xx
+2026-03-06T14:21:05Z on-call: rolling back 13:55 billing deploy as precaution
+2026-03-06T14:26:44Z on-call: rollback made no difference; calls_queued still rising
+2026-03-06T14:28:58Z on-call: /debug/threads shows dialer blocked in socket read to carrier
+2026-03-06T14:29:30Z on-call: restarting callhub
+2026-03-06T14:41:00Z carrier status page: "Between 14:02 and 14:40 UTC some API connections stopped responding"
