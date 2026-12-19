@@ -112,7 +112,7 @@ def cmd_progress(args) -> int:
         failed = len({getattr(test, "test_case", test).id() for test, _ in result.failures + result.errors})
         skipped = len(result.skipped)
         if total and skipped == total:
-            mark = "skipped (see module notes)"
+            mark = "not run yet: needs a server (see the lab)"
         elif failed == 0:
             mark = f"done ({total - skipped} passing)"
         else:
