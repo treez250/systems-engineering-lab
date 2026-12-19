@@ -1,6 +1,8 @@
 # Module 20 lab: a jitter buffer, measured
 
-**Time: about 5 hours in all.** Study guide 1 h, lab 2 h 20 min, challenge 1 h 15 min, review 25 min. Each stage below shows its own time.
+**Time: about 5 hours in all.** Study guide 1 h, lab 2 h 30 min, challenge 1 h 15 min, review 25 min. Each stage below shows its own time.
+
+**Warm-up first:** about 7 h 43 min. Rebuild modules 0 to 19 from memory before you start: follow [the warm-up](warmup.md).
 
 ## Before you start (2 min)
 
@@ -102,7 +104,7 @@ az communication create --name <uniquename> --resource-group rg-lab20 --location
 
 Delete it when you are done: `az group delete --name rg-lab20 --yes --no-wait`. Buying a phone number has a monthly cost and is not needed for browser-to-browser calls.
 
-## Stage 4. Save it to Git (35 min)
+## Stage 5. Save it to Git (10 min)
 
 ```bash
 ./lab check 20

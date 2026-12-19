@@ -4,6 +4,8 @@ Every attack in this lab targets a server the script starts on your own machine.
 
 **Time: about 5 hours in all.** Study guide 50 min, lab 2 h 50 min, challenge 45 min, review 25 min. Each stage below shows its own time.
 
+**Warm-up first:** about 6 h 58 min. Rebuild modules 0 to 17 from memory before you start: follow [the warm-up](warmup.md).
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.

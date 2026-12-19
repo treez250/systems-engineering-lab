@@ -53,7 +53,13 @@ Then open `workshop/index.html` in a browser, or start with [Module 0: Git](modu
 
 The proofs are the reference solution's measurements on the author's laptop. Yours will differ; that is the point of measuring.
 
-Times are estimates for someone new to the topic, including the challenge and review; each lab also shows the time for every stage. The whole course is about 96 hours. Suggested order: 0 first, then 1 to 12 (the original study plan plus Tailscale), then 13 to 16 (databases), then 17 to 20. After module 0, each module stands alone. If you skip one that another builds on, `./lab solution NN --apply` fills it in.
+Times are estimates for someone new to the topic, including the challenge and review; each lab also shows the time for every stage. The modules take about 96 hours. Go in order: 0, then 1 to 20.
+
+## The rep ladder
+
+Start at the beginning. Before every module you rebuild every earlier module from the untouched starter code, from memory: before module 2 you redo 0 and 1, before module 3 you redo 0, 1 and 2, and so on. Each rep says what to build and in what order, never the code, and adds a twist that changes every round, so you have to work it out instead of replaying keystrokes.
+
+Every module has a `warmup.md` (the **Warm-up** tab on the workshop site) that walks you through that round step by step: a throwaway branch from the `course-start` tag, each rep with its twist and its exact checks, then back to `main`. The warm-ups add about 78 hours, roughly 174 hours in all, and get faster every round. How it works: [modules/LADDER.md](modules/LADDER.md).
 
 ## How every module works
 
@@ -61,6 +67,7 @@ Times are estimates for someone new to the topic, including the challenge and re
 |---|---|---|
 | Study guide | `README.md` | The problem as a story, vocabulary, the mechanism, costs, failure modes, reading list |
 | Diagram | `diagram.svg` | Where state lives and what happens when something fails |
+| Warm-up | `warmup.md` | Rebuild every earlier module as a speed rep, play by play |
 | Guided lab | `lab.md` | Start a branch, then four stages: run the baseline, trigger the problem, implement the change, measure and explain. Then save it to Git |
 | Challenge | end of `lab.md` | A variation with less help |
 | Checks | `tests/moduleNN/` | `./lab check NN`. Each test name states one rule |

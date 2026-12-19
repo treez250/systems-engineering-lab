@@ -4,6 +4,8 @@ The experiment runner starts a fake carrier, a fake customer receiver, and CallH
 
 **Time: about 6 hours in all.** Study guide 50 min, lab 3 h 20 min, challenge 1 h 15 min, review 30 min. Each stage below shows its own time.
 
+**Warm-up first:** about 1 h 58 min. Rebuild modules 0 to 5 from memory before you start: follow [the warm-up](warmup.md).
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.

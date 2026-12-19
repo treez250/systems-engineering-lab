@@ -2,6 +2,8 @@
 
 **Time: about 4 hours in all.** Study guide 40 min, lab 2 h 5 min, challenge 1 h, review 25 min. Each stage below shows its own time.
 
+**Warm-up first:** about 38 min. Rebuild modules 0 to 1 from memory before you start: follow [the warm-up](warmup.md).
+
 ## Before you start (2 min)
 
 Start a branch for this module. New to Git? Do [Module 0](../00-git/README.md) first.

@@ -66,8 +66,10 @@ MODULES = [
 sys.path.insert(0, str(ROOT / "tools"))
 import timing  # noqa: E402
 TIMES = timing.load()
+LADDER = json.loads((ROOT / "modules" / "ladder.json").read_text())["reps"]
+WARMUP = {k: sum(LADDER[j]["min"] for j in sorted(LADDER) if j < k) for k in LADDER}
 MODULES = [(k, slug, title, by, timing.about(timing.total(TIMES[k])), build, proof) for k, slug, title, by, _h, build, proof in MODULES]
-DOCS = [("README.md", "", "Study"), ("lab.md", "-lab", "Lab"), ("review.md", "-review", "Review"), ("solution.md", "-solution", "Solution")]
+DOCS = [("README.md", "", "Study"), ("warmup.md", "-warmup", "Warm-up"), ("lab.md", "-lab", "Lab"), ("review.md", "-review", "Review"), ("solution.md", "-solution", "Solution")]
 SLUG_TO_KEY = {slug: key for key, slug, *_ in MODULES}
 
 
@@ -90,9 +92,9 @@ def linker(module_dir: str):
             elif part != ".":
                 parts.append(part)
         resolved = "/".join(parts)
-        m = re.match(r"^modules/([^/]+)/(README|lab|review|solution|field-guide)\.md$", resolved)
+        m = re.match(r"^modules/([^/]+)/(README|warmup|lab|review|solution|field-guide)\.md$", resolved)
         if m and m.group(1) in SLUG_TO_KEY:
-            suffix = {"README": "", "lab": "-lab", "review": "-review", "solution": "-solution", "field-guide": "-guide"}[m.group(2)]
+            suffix = {"README": "", "warmup": "-warmup", "lab": "-lab", "review": "-review", "solution": "-solution", "field-guide": "-guide"}[m.group(2)]
             return f"#m{SLUG_TO_KEY[m.group(1)]}{suffix}"
         return GITHUB + resolved
     return link
@@ -364,7 +366,7 @@ def build() -> str:
         views.append(
             f'<section class="view" id="m{k}" data-title="{e(title)}">'
             f'<div class="band mhead"><div style="max-width:1240px;margin:auto"><div class="kicker">{"Start here" if k == "00" else f"Module {int(k)} of {len(MODULES) - 1}"}</div>'
-            f'<h1>{e(title)}</h1><div class="meta">{"" if k == "00" else "Inspired by " + e(by) + ". "}Time: {e(hours)}. You build: {e(build_[0].lower() + build_[1:])}.</div>'
+            f'<h1>{e(title)}</h1><div class="meta">{"" if k == "00" else "Inspired by " + e(by) + ". "}Time: {e(hours)}{"" if k == "00" else ", plus a warm-up of " + e(timing.fmt(WARMUP[k]))}. You build: {e(build_[0].lower() + build_[1:])}.</div>'
             f'<nav class="tabs">{tabs}</nav></div></div>'
             f'<div class="layout"><div>{"".join(panes)}</div><aside><h4>Modules</h4>{nav}</aside></div></section>')
     overview = svg_inline(ROOT / "docs" / "architecture" / "callhub.svg")
@@ -386,7 +388,8 @@ def build() -> str:
 <div><b>Break</b><span>Run the baseline, then trigger the failure on purpose.</span></div>
 <div><b>Fix</b><span>Implement the change. The checks name each rule you must meet.</span></div>
 <div><b>Prove</b><span>Measure again, explain the numbers, say what they do not prove. Then commit, push and open a pull request.</span></div></div>
-<h2>The modules</h2><p>Start with module 0 (Git). After that each module stands alone. Times are estimates for someone new to the topic; each lab also shows the time for every stage. The proofs are the reference solution's measurements on the author's laptop; yours will differ.</p>
+<h2>The rep ladder</h2><p>Start at the beginning. Before every module you rebuild every earlier module from the untouched starter code, from memory: before module 2 you redo 0 and 1, before module 3 you redo 0, 1 and 2. Each rep says what to build, never the code, and adds a twist that changes every round, so you have to work it out instead of replaying it. Every module's <b>Warm-up</b> tab walks you through it step by step. <a href="{GITHUB}modules/LADDER.md">How the ladder works</a>.</p>
+<h2>The modules</h2><p>Start with module 0 (Git), then go in order. Times are estimates for someone new to the topic; each lab also shows the time for every stage. The proofs are the reference solution's measurements on the author's laptop; yours will differ.</p>
 <div class="mods">{cards}</div>
 <h2>Start in one minute</h2><p>Python 3.11 or newer. Nothing to install.</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code>./lab doctor

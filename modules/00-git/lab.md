@@ -4,6 +4,8 @@ You practice on this repository, for real. At the end, `main` on GitHub has your
 
 **Time: about 2 hours in all.** Study guide 20 min, lab 1 h 35 min, review 15 min. Each stage below shows its own time.
 
+**Warm-up first:** none. This is the first rung of [the rep ladder](../LADDER.md).
+
 ## Stage 1. Look around (10 min)
 
 ```bash

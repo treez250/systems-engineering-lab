@@ -1,0 +1,464 @@
+{
+ "_read_me": "Data for the rep ladder. tools/build_ladder.py turns it into modules/LADDER.md and the warm-up section of every lab.md. min = target minutes for one rep once you know the module. steps = what to build, in order, never the code. The test command is built from the module's core test classes (not the challenge ones). twists rotate by round. Edit here, then run: python3 tools/build_ladder.py",
+ "reps": {
+  "00": {
+   "title": "Git",
+   "min": 8,
+   "files": [
+    "results/00-git.md"
+   ],
+   "steps": [
+    "Write `results/00-git.md` from memory, three short sections: what a commit is, why each module gets its own branch, and what must never be committed.",
+    "Run `git status` and read it. Only your notes file should be listed.",
+    "Stage only that file with `git add results/00-git.md`, run `git status` again, then commit it."
+   ],
+   "twists": [
+    "Make the commit on a side branch (`git switch -c notes`), then go back and merge it into your warm-up branch with `git merge --no-ff notes`. Read `git log --oneline --graph -5`.",
+    "Commit a deliberate mistake in the notes first. Then undo it the safe way, with `git revert HEAD`, and explain why revert is safer than reset on a shared branch.",
+    "Also change one line of `README.md`, but commit only the notes file. Then use `git restore README.md` to throw the README change away."
+   ],
+   "why": "Why does every module get its own branch instead of committing straight to main?",
+   "answer": "A branch keeps unfinished work away from main, so main always works. It also gives you one pull request per module to review, and a clean way to throw work away, exactly like this warm-up branch."
+  },
+  "01": {
+   "title": "API design: safe retries",
+   "min": 30,
+   "files": [
+    "apps/callhub/callhub/platform/idempotency.py"
+   ],
+   "steps": [
+    "Open `apps/callhub/callhub/platform/idempotency.py` and read the contract at the top. You will replace the body of `run()` and keep its signature.",
+    "No key: run the operation in one transaction, as the starter does.",
+    "Phase 1, claim, in its own transaction: look up the key for this tenant. Handle every case: expired row (delete it, carry on), no row (insert one marked in progress, with a lock time and an expiry), a different request body (400, key reused), completed (replay the saved status and body with the Idempotent-Replayed header), in progress and fresh (409 with Retry-After), in progress and stale (take it over).",
+    "Phase 2, work, in a second transaction: run the operation, then mark the key row completed with the response status and body.",
+    "Failure: if phase 2 raises anything, delete the in-progress row in a new transaction, then re-raise."
+   ],
+   "twists": [
+    "Before any code, draw the state table on paper: every row state and what `run()` does with it. Code from your drawing only.",
+    "Write the failure path (step 5) first, then the claim, then the work.",
+    "Use the injected clock everywhere. Before running the tests, say which test would catch you if you called the system clock instead."
+   ],
+   "why": "Why must the claim commit in its own transaction before the work starts?",
+   "answer": "So a second request with the same key sees the in-progress row and gets a 409 instead of doing the work again. If claim and work were one transaction, the claim stays invisible until commit and both racing requests create a call."
+  },
+  "02": {
+   "title": "Modular monolith: boundaries",
+   "min": 25,
+   "files": [
+    "tools/archcheck.py",
+    "apps/callhub/callhub/calls/service.py",
+    "apps/callhub/callhub/billing/public.py",
+    "apps/callhub/callhub/billing/usage.py"
+   ],
+   "steps": [
+    "Open `tools/archcheck.py`. `imports_in()` is done. Write `find_violations()`: walk every `.py` file under the package, skip the composition-root files, take the importing module from the first folder name, and for each import of another module record a forbidden violation (not in its allowed list) or a private violation (allowed, but not that module's public part and the module is not open). Return them sorted by file, line and name.",
+    "Run `python3 tools/archcheck.py` and read the violations it finds in CallHub.",
+    "In `calls/service.py`, remove the billing import. When a call completes, publish a `call_session.completed` event with the tenant, the call session id and the duration.",
+    "In `billing/public.py`, inside `register_routes(app)`, subscribe to that event and record usage.",
+    "In `billing/usage.py`, count calls from billing's own `usage_records` table, not from `call_sessions`.",
+    "Run the checker again: it must print 0 violations because the code changed, not because you loosened the rules."
+   ],
+   "twists": [
+    "Do the CallHub fix first, with the checker still unwritten, and predict what the checker will report. Then write the checker and compare.",
+    "Write `find_violations()` with the sorting rule first and the violation rules second.",
+    "After it passes, say out loud what would break in billing if calls renamed a column, before and after your fix."
+   ],
+   "why": "Why publish an event instead of calling billing directly?",
+   "answer": "Calls no longer knows billing exists. Billing can change, be slow or be split into its own service without touching calls, and new listeners can subscribe without changing the publisher."
+  },
+  "03": {
+   "title": "Latency: percentiles and connection reuse",
+   "min": 20,
+   "files": [
+    "labs/03-latency/stats.py",
+    "apps/callhub/callhub/platform/db.py"
+   ],
+   "steps": [
+    "In `labs/03-latency/stats.py`, write `percentile`, then `summarize`, then `histogram`. The rules are in the docstrings. Watch the floating point trap at p99.9.",
+    "In `apps/callhub/callhub/platform/db.py`, give `Database` a small last-in-first-out queue of idle connections (8 is plenty).",
+    "`_acquire()`: take an idle connection, or open a new one if none is idle.",
+    "`_release(conn)`: roll back any open transaction, then put it back, or close it if the queue is full.",
+    "Use acquire and release in `read()` and `transaction()`. Keep the connection counter inside `connect()`."
+   ],
+   "twists": [
+    "Write the connection pool first and the percentile math second.",
+    "Before running the tests, write down the exact value that `99.9 / 100 * 1000` gives in floating point, and how your code avoids the trap.",
+    "Make the pool size a named constant and say why a bigger pool would not make SQLite faster."
+   ],
+   "why": "Why does reusing connections cut /healthz latency so much when the query itself takes 2 microseconds?",
+   "answer": "Opening a connection costs far more than the query. The time was in setup and teardown on every request, so keeping connections open removes most of it."
+  },
+  "04": {
+   "title": "PostgreSQL performance: indexes",
+   "min": 20,
+   "files": [
+    "labs/04-postgres/fixes.sql"
+   ],
+   "needs": "Docker running. The database container keeps running between reps.",
+   "setup": [
+    "docker compose -f labs/04-postgres/docker-compose.yml up -d",
+    "labs/04-postgres/psql.sh < labs/04-postgres/schema.sql",
+    "labs/04-postgres/psql.sh -v rows=500000 < labs/04-postgres/seed.sql"
+   ],
+   "steps": [
+    "Read the five queries in `labs/04-postgres/queries.sql` again and, for each, write down which columns it filters and sorts on.",
+    "In `labs/04-postgres/fixes.sql`, write at most four indexes that serve all five queries. One must be a partial index (for Q2). Q3 must be answerable from the index alone. Put a comment above each index naming the queries it serves.",
+    "End the file with a statement that refreshes statistics and the visibility map for `call_sessions`.",
+    "Apply it: `labs/04-postgres/psql.sh < labs/04-postgres/fixes.sql`."
+   ],
+   "twists": [
+    "Do it with three indexes instead of four, if you can, and say what you gave up.",
+    "Write the partial index first and explain which rows it leaves out and why that makes it small.",
+    "Before applying, predict the plan type (index scan, index-only scan, bitmap) for each query. Check with `python3 labs/04-postgres/explain.py` afterwards."
+   ],
+   "why": "Why not just add an index for every query?",
+   "answer": "Every index has to be updated on every insert and update, and takes space and memory. The goal is the fewest indexes that serve the real queries."
+  },
+  "05": {
+   "title": "SLOs: the burn-rate calculator",
+   "min": 15,
+   "files": [
+    "labs/05-slo/slo.py"
+   ],
+   "steps": [
+    "In `labs/05-slo/slo.py`, write `availability`: the share of good events.",
+    "Write `latency`: the share of events under the threshold.",
+    "Write `error_budget`: how much of the allowed bad share is used.",
+    "Write `burn_rate`: how fast the budget is being spent compared with the allowed rate.",
+    "Write `firing_alerts`: each window covers events with `now - window * time_scale < ts <= now`, and a rule fires only when both of its windows burn faster than its threshold."
+   ],
+   "twists": [
+    "Write `firing_alerts` first, using stub numbers in your head for the burn rate, then fill in the rest.",
+    "Before running the tests, work out by hand the burn rate of 10 percent bad events against a 99.5 percent objective.",
+    "Explain, with numbers, why a 40-second fault does not fire the fast-burn page."
+   ],
+   "why": "Why does each alert rule need two windows, a long one and a short one?",
+   "answer": "The long window proves the problem is big enough to matter. The short window proves it is still happening, so the page stops soon after the problem ends instead of firing for an hour."
+  },
+  "06": {
+   "title": "Chaos: timeouts, retries, circuit breaker",
+   "min": 35,
+   "files": [
+    "apps/callhub/callhub/calls/provider.py",
+    "apps/callhub/callhub/platform/resilience.py"
+   ],
+   "steps": [
+    "In `apps/callhub/callhub/calls/provider.py`, give the HTTP carrier client a 2-second timeout and turn on sending an idempotency key.",
+    "In `platform/resilience.py`, write `backoff_delay` with full jitter: a random fraction of the capped exponential delay.",
+    "Write `retry`: call the function; on an exception, re-raise if it was the last attempt, if it is not retryable, or if the circuit is open; otherwise sleep the backoff and try again. Never sleep after the last attempt.",
+    "Write the circuit breaker with three states. Closed: count failures in a row, a success resets the count, open at the threshold. Open: refuse without calling until the reset time passes, then half open. Half open: let one call through; success closes, failure opens again.",
+    "Use the injected clock and random function everywhere, never the real ones."
+   ],
+   "twists": [
+    "Write the circuit breaker first, then retry, then backoff.",
+    "Draw the breaker's state diagram on paper with every transition labelled, and code from the drawing.",
+    "Before running the tests, explain what would happen to the carrier if retries had no jitter and 500 calls failed at the same moment."
+   ],
+   "why": "Why is the 2-second timeout the most important change in this module?",
+   "answer": "Without a timeout, one slow carrier ties up every worker waiting forever, and nothing else (retries, breaker) gets a chance to act. A timeout turns a hang into an error you can handle."
+  },
+  "07": {
+   "title": "Incidents: block the bad config",
+   "min": 25,
+   "files": [
+    "apps/callhub/callhub/routing/validate.py",
+    "apps/callhub/callhub/routing/rules.py"
+   ],
+   "steps": [
+    "In `apps/callhub/callhub/routing/validate.py`, write `problems(raw)`. Check the shape first: an integer version of at least 1, a rules list, and each rule with a string name, pattern and queue.",
+    "Add: rule names are unique, and queue names match the allowed pattern.",
+    "Add: every pattern compiles.",
+    "Add: every pattern is fast on hostile input. Run the patterns in a child process with a time limit, kill it if it runs over, and have the child print which pattern it is on so you can name the culprit. Feed it long runs of letters that end in a way that makes the match fail.",
+    "In `routing/rules.py`, make `reload()` run `problems()` first. If there are problems, keep the last good rules and record the error."
+   ],
+   "twists": [
+    "Write the `reload()` guard first, with `problems()` returning an empty list, then build up the checks.",
+    "Write the slow-pattern check first, since it is the hardest, then the simple shape checks.",
+    "Before running the tests, write the one-paragraph postmortem summary from memory: what broke, why, and which check now stops it."
+   ],
+   "why": "Why can you not time `re.search` in the same process to catch a slow pattern?",
+   "answer": "A runaway regular expression never returns, and Python cannot interrupt it from inside. Only a separate process can be killed when it runs over the limit."
+  },
+  "08": {
+   "title": "Live migrations: expand, dual write, backfill",
+   "min": 25,
+   "files": [
+    "apps/callhub/callhub/migrations/0008_destination_columns.sql",
+    "apps/callhub/callhub/calls/store.py",
+    "labs/08-migration/backfill.py"
+   ],
+   "steps": [
+    "Expand: create migration `0008_destination_columns.sql` that adds the two new nullable destination columns, with no default.",
+    "Dual write: in `calls/store.py`, add the parse and compose helpers, write the new columns on insert when the write mode is `both`, read from them in `to_json()` when the read mode is `new` and the row has a type, and add them to the column list.",
+    "Backfill: in `labs/08-migration/backfill.py`, write `parse_destination`, `compose_destination`, `backfill_batch` and `verify`. Update only rows where the new type is still empty, so live writes are never overwritten and a re-run is harmless."
+   ],
+   "twists": [
+    "Write `verify` first, so you know what done looks like before you write the backfill.",
+    "Say out loud the order of the five phases (expand, dual write, backfill, switch reads, contract) and what can go wrong if you swap any two.",
+    "After the tests pass, explain why the backfill uses a checkpoint and what happens if it crashes mid-batch."
+   ],
+   "why": "Why must the backfill update only rows where the new column is still empty?",
+   "answer": "Live traffic is already writing both shapes. If the backfill overwrote those rows it could replace fresh data with an older parse, and the filter also makes re-runs and crash recovery harmless."
+  },
+  "09": {
+   "title": "Capacity: admission control",
+   "min": 15,
+   "files": [
+    "labs/09-capacity/admission.py"
+   ],
+   "steps": [
+    "In `labs/09-capacity/admission.py`, rewrite `BoundedQueue` to keep items in a deque guarded by a condition variable.",
+    "`offer_many(items)`: all or nothing. If they do not all fit under the maximum depth, count one rejection and return False at once. Otherwise add them all and wake waiting workers.",
+    "`take(timeout)`: wait until there is an item, or raise `queue.Empty` after the timeout.",
+    "`retry_after_seconds(drain_per_second)`: the time for the queue to drain, rounded up, at least 1."
+   ],
+   "twists": [
+    "Write `retry_after_seconds` first and test it in your head with depth 0, 1 and 1,000.",
+    "Explain, before coding, why `offer_many` must be all or nothing for a batch that belongs together.",
+    "After the tests pass, say what users see with no bound, and what they see with your bound."
+   ],
+   "why": "Why is rejecting work with a 429 better than accepting all of it?",
+   "answer": "An unbounded queue grows until every request waits too long and times out, so nobody gets served. Rejecting early keeps latency low for the work you accept and tells clients when to come back."
+  },
+  "10": {
+   "title": "Boring stack: backup and restore",
+   "min": 25,
+   "files": [
+    "tools/backup.py",
+    "tools/restore.py"
+   ],
+   "steps": [
+    "In `tools/backup.py`, write `backup()`: name the files by UTC time with milliseconds, open the source read-only, copy it with SQLite's backup API into a `.partial` file, switch the copy's journal mode to DELETE, read its row counts and schema versions, close both, rename to the final name, then write the manifest (file, sha256, bytes, created_at, schema versions, row counts) through a temporary name too.",
+    "Write `prune()`: keep only the newest N backups, deleting each snapshot together with its manifest.",
+    "In `tools/restore.py`, write `restore()`: check the sha256, refuse an existing target unless forced, copy to a staging name, run the integrity check and compare row counts, delete stale `-wal` and `-shm` files next to the target, then move the staging file into place. Raise `RestoreError` with a clear reason at the first failed check."
+   ],
+   "twists": [
+    "Write `restore()` first, then `backup()`: restore is what you actually need on a bad day.",
+    "List every way a restore can go wrong before writing any check, then make sure each one has a check.",
+    "After the tests pass, explain how you would prove a backup is good without restoring over the live database."
+   ],
+   "why": "Why write to a `.partial` name and rename at the end?",
+   "answer": "A rename is atomic. If the backup crashes halfway, the half-written file still has the `.partial` name and can never be mistaken for a finished backup."
+  },
+  "11": {
+   "title": "Cloud costs: the model",
+   "min": 15,
+   "files": [
+    "labs/11-cost/model.py"
+   ],
+   "steps": [
+    "In `labs/11-cost/model.py`, write `servers_needed`: per site, peak with headroom turned into servers, times sites, plus spares. Round before taking the ceiling.",
+    "Write `cloud_monthly`: compute on the average load, managed database, storage, egress and people, with the premium for two or more sites.",
+    "Write `dedicated_monthly`: rented servers for the peak, bandwidth above the included quota, storage, people and migration spread over its months.",
+    "Write `owned_monthly`: servers including spares priced over their life, colocation, transit, storage, people and migration.",
+    "Write `recommend`: the cheapest option and all three totals."
+   ],
+   "twists": [
+    "Write `recommend` first, with the three totals stubbed in your head, then fill in each.",
+    "Before running anything, guess which option wins with the example assumptions and by roughly how much.",
+    "After the tests pass, change one assumption by hand so the answer flips, and say which one you chose and why."
+   ],
+   "why": "Why does the cloud price compute on the average load, but owned servers on the peak?",
+   "answer": "In the cloud you can scale down and pay for roughly what you use. Servers you own or rent must exist for the peak all month, whether or not they are busy."
+  },
+  "12": {
+   "title": "Tailscale: NAT traversal",
+   "min": 25,
+   "files": [
+    "labs/12-mesh/traversal.py"
+   ],
+   "steps": [
+    "In `labs/12-mesh/traversal.py`, relay first: `route()` returns relay once the peer is known, and nothing before.",
+    "Ping every candidate: every 100 ms for 5 s after new endpoints arrive, send a probe with a fresh transaction id to each, and remember when you sent it.",
+    "Answer pings: on a probe, send a pong with the same id back, add the sender to your candidates, and if you have no direct path yet, ping the sender straight back.",
+    "Switch on a pong: look up the id, record the round trip for that address, and pick the live address with the lowest round trip.",
+    "Keepalive and fallback: with a direct path, ping only it every 500 ms; if it has not answered for 1.5 s, forget it, go back to the relay and search again.",
+    "Slow retries: after the 5-second search, keep pinging every 2 s."
+   ],
+   "twists": [
+    "Write the keepalive and fallback rule before the switch-on-pong rule, and explain how it behaves with no direct path at all.",
+    "Before running the simulator, predict which network pairs end up direct and which stay on the relay.",
+    "Explain, without looking, why answering a probe should also ping the sender back."
+   ],
+   "why": "Why start on the relay before trying a direct path?",
+   "answer": "The relay always works, so the connection is usable at once. Direct paths are found in the background and only replace the relay when a pong proves they work."
+  },
+  "13": {
+   "title": "Databases: five kinds of store",
+   "min": 30,
+   "files": [
+    "labs/13-databases/stores.py"
+   ],
+   "steps": [
+    "Search: `build_search_index` creates a full-text index over the transcripts, and `search` queries it, quoting each word so user text can never become query syntax.",
+    "Graph: `within_hops` in one recursive query, starting from the number at depth 0 and joining contacts while depth is below the limit, without repeating the walk.",
+    "Rollup: `build_rollup` creates one row per queue per day, and `minutes_by_queue` reads only that table.",
+    "Cache: `TTLCache` keeps entries with an expiry time, drops expired ones on read, moves hits to the end, and evicts from the front past the maximum size.",
+    "Vectors: `embed` averages the known word vectors and scales to length 1, `cosine` is the dot product over both lengths, and `top_k` ranks every document."
+   ],
+   "twists": [
+    "Do the five stores in reverse order.",
+    "For each store, say which real product does this job (for example a search engine, a graph database, a warehouse) before you write it.",
+    "Write the search quoting first and show what goes wrong without it, with one example query."
+   ],
+   "why": "Why use a rollup table instead of summing the raw calls every time?",
+   "answer": "Summing raw rows reads every call on every request. A rollup does that work once and answers from a tiny table, trading a little freshness and storage for much faster reads."
+  },
+  "14": {
+   "title": "Storage engine: LogKV",
+   "min": 35,
+   "files": [
+    "labs/14-storage-engine/kvstore.py"
+   ],
+   "steps": [
+    "Open: open the file for appending and reading, and keep an in-memory index from key to offset and size.",
+    "put: seek to the end, note the offset, write the encoded record, flush, fsync only when asked, and update the index.",
+    "get: look up the offset, read the record, check its CRC, return the value.",
+    "delete: append a tombstone and remove the key from the index.",
+    "Recovery on open: read the whole file, walk the records, stop at the first record that runs past the end or fails its CRC, truncate there, and let later records for a key replace earlier ones.",
+    "compact: write every live record to a new file, fsync it, replace the data file atomically, reopen and rebuild. Delete any leftover compaction file on open."
+   ],
+   "twists": [
+    "Write recovery (step 5) before put and get, from the file format alone.",
+    "Explain each `fsync` and each `os.replace` in your code out loud: what fails without it.",
+    "Write compact first and get it passing, then the rest."
+   ],
+   "why": "Why stop at the first bad CRC during recovery instead of skipping it and reading on?",
+   "answer": "A bad record means the write was torn by a crash. Everything after it was written later and may be garbage too. Truncating there keeps every record that was fully written and nothing that was not."
+  },
+  "15": {
+   "title": "Transactions: credits and replicas",
+   "min": 20,
+   "files": [
+    "labs/15-transactions/credits.py",
+    "labs/15-transactions/replication.py"
+   ],
+   "steps": [
+    "`spend_atomic`: one conditional UPDATE that spends only if the balance is high enough, and returns whether exactly one row changed.",
+    "`spend_optimistic`: read the balance and version, stop if too low, do the request's work, then update only if the version is unchanged. If nothing changed, wait a random short time and try again.",
+    "`Router.read`: the session must see at least the newest of its last write and last read. Pick at random among replicas that have applied that far, or use the primary if none has. After the read, raise the session's last-read mark."
+   ],
+   "twists": [
+    "Write the optimistic version first, then the atomic one, and say which you would use for credits and why.",
+    "Before running the tests, explain step by step how two naive requests both spend the same 10 credits.",
+    "Explain what users would see if the router only tracked the last write and not the last read."
+   ],
+   "why": "Why does one conditional UPDATE fix the double spend?",
+   "answer": "The check and the change happen in one statement that the database runs atomically, so no other request can slip in between reading the balance and writing it."
+  },
+  "16": {
+   "title": "Documents: CallHub on MongoDB",
+   "min": 25,
+   "files": [
+    "labs/16-documents/docstore.py"
+   ],
+   "needs": "Docker running, and the lab Python from `./lab venv` (create it once; it stays in `var/` across branches).",
+   "setup": [
+    "./lab venv",
+    "docker compose -f labs/16-documents/docker-compose.yml up -d"
+   ],
+   "steps": [
+    "`setup_validation`: drop the calls collection and create it again with a JSON schema validator for the required fields and the status values.",
+    "`create_indexes`: a compound index on tenant and newest first, and a TTL index on session expiry.",
+    "`recent_calls`: the newest N calls for one tenant.",
+    "`tenants_with_feature`: query the nested feature list with dot notation.",
+    "`minutes_by_queue`: an aggregation that matches the tenant and date range, groups by queue summing durations, and converts to minutes.",
+    "`add_event`: push an event onto the call's event list, keeping only the newest N."
+   ],
+   "twists": [
+    "Write `minutes_by_queue` first; it is the one most people get wrong.",
+    "Before coding, say which query each index serves, and what happens to `recent_calls` without the compound index.",
+    "Explain why `add_event` keeps only the newest events instead of letting the list grow."
+   ],
+   "why": "Why put events inside the call document instead of a separate collection?",
+   "answer": "They are read together with the call, so one read returns everything. Capping the list keeps the document from growing without limit, which is the rule for embedding."
+  },
+  "17": {
+   "title": "Cache and queue",
+   "min": 25,
+   "files": [
+    "labs/17-cache-queue/cache.py",
+    "labs/17-cache-queue/jobqueue.py"
+   ],
+   "needs": "Docker running for Redis, and the lab Python from `./lab venv`.",
+   "setup": [
+    "docker compose -f labs/17-cache-queue/docker-compose.yml up -d"
+   ],
+   "steps": [
+    "Cache hit: read the key and, if found, count a hit and return it.",
+    "Cache miss: count it, take a lock for this key, then look in the cache again inside the lock, because another request may have filled it while you waited.",
+    "Still missing: count a load, call the loader, and store the result with a time to live plus random jitter.",
+    "`invalidate`: delete the key.",
+    "Queue `receive`: in one immediate transaction, take the oldest visible message. If it has been delivered too many times, move it to the dead letters and look again. Otherwise hide it for the lock time, count the delivery, commit and return it.",
+    "`ack` deletes the message. `fail` makes it visible again at once."
+   ],
+   "twists": [
+    "Write the queue before the cache.",
+    "Before running the tests, say how many database queries 50 requests at once on a cold key should cause, and why.",
+    "Explain what happens to a job if the worker crashes after `receive` and before `ack`."
+   ],
+   "why": "Why check the cache a second time inside the lock?",
+   "answer": "While this request waited for the lock, the first request may have loaded the value. Without the second look, every waiting request would call the database again, which is the stampede you were preventing."
+  },
+  "18": {
+   "title": "Security: five fixes",
+   "min": 25,
+   "files": [
+    "labs/18-security/handlers.py"
+   ],
+   "steps": [
+    "`search_calls`: placeholders for both the tenant and the pattern, with the user's `%` and `_` escaped and an ESCAPE clause.",
+    "`get_recording`: add the tenant to the query so one tenant cannot read another's recording.",
+    "`hash_password` and `verify_password`: a random 16-byte salt, PBKDF2 with SHA-256 at the set iterations, a stored string with algorithm, iterations, salt and hash, and a constant-time comparison on verify.",
+    "`verify_token`: refuse any algorithm but HS256, compare signatures in constant time, and refuse a missing or past expiry.",
+    "`RateLimiter`: a token bucket per key that refills over time up to its capacity, spends one token per request, and is guarded by a lock."
+   ],
+   "twists": [
+    "Fix them in reverse order.",
+    "For each fix, name the attack it stops before you write it.",
+    "After the tests pass, explain why a normal `==` on signatures is a vulnerability."
+   ],
+   "why": "Why salt passwords, and why a slow hash?",
+   "answer": "A salt makes every hash unique, so one precomputed table cannot crack them all and equal passwords do not look equal. A slow hash makes each guess expensive, so stolen hashes take far longer to crack."
+  },
+  "19": {
+   "title": "Deploys: graceful shutdown and canary",
+   "min": 20,
+   "files": [
+    "apps/callhub/callhub/platform/lifecycle.py",
+    "labs/19-deploys/rollout.py"
+   ],
+   "steps": [
+    "In `platform/lifecycle.py`, make `install` register a SIGTERM handler. In the handler: return if already draining; set draining; start a thread that waits while requests are in flight (up to the grace period), then shuts the server down.",
+    "In `labs/19-deploys/rollout.py`, write the canary: for each step, set the traffic weights between v1 and v2, run the step's requests, and compute v2's error rate for that step.",
+    "If a step is above the allowed error rate, send all traffic back to v1 and report rolled back. After the last step, report promoted."
+   ],
+   "twists": [
+    "Write the canary first.",
+    "Before coding, explain why the health check must start failing as soon as draining begins.",
+    "After the tests pass, say how many customers a broken release reaches with a big-bang deploy and with your canary, using the lab's numbers."
+   ],
+   "why": "Why wait for in-flight requests instead of exiting as soon as SIGTERM arrives?",
+   "answer": "Exiting at once cuts off requests that are half done, and users see errors on every deploy. Waiting lets them finish while the load balancer stops sending new ones."
+  },
+  "20": {
+   "title": "Voice: the jitter buffer",
+   "min": 20,
+   "files": [
+    "labs/20-voice/jitter.py"
+   ],
+   "steps": [
+    "`JitterBuffer.push`: ignore duplicates, drop and count packets that arrive later than their send time plus the buffer delay, and store the rest by sequence number.",
+    "`JitterBuffer.play`: work out which sequence number is due now, return it as audio if you have it, or as concealed if you do not, and count both.",
+    "`interarrival_jitter`: walk consecutive arrivals, compute the difference between arrival spacing and send spacing, and smooth it with the RFC 3550 formula (one sixteenth of the change each time)."
+   ],
+   "twists": [
+    "Write `interarrival_jitter` first, and work one example by hand.",
+    "Before coding, say what a bigger buffer delay buys and what it costs a caller.",
+    "After the tests pass, predict which network needs the biggest delay and why."
+   ],
+   "why": "Why is a late packet dropped instead of played late?",
+   "answer": "Audio has to play at a steady pace. A packet that arrives after its slot has already been concealed would put sound in the wrong place, so it is counted as lost."
+  }
+ }
+}
