@@ -31,7 +31,7 @@ Terminal 2, create a call:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8080/v1/call-sessions \
-  -H "Authorization: Bearer sk_test_demo_company_local_only" \
+  -H "Authorization: Bearer chk_demo_company_local_only" \
   -H "Content-Type: application/json" \
   -d '{"destination": "queue:demo-queue"}'
 ```
@@ -42,7 +42,7 @@ Now try to act as another customer:
 
 ```bash
 curl -s -X POST http://127.0.0.1:8080/v1/call-sessions \
-  -H "Authorization: Bearer sk_test_demo_company_local_only" \
+  -H "Authorization: Bearer chk_demo_company_local_only" \
   -H "Content-Type: application/json" \
   -d '{"destination": "queue:demo-queue", "tenant_id": "other-company"}'
 ```

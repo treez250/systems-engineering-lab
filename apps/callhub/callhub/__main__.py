@@ -15,8 +15,8 @@ from .platform.config import Settings
 from .platform.db import Database
 
 DEMO_TENANTS = [
-    ("demo-company", "Demo Company", "sk_test_demo_company_local_only"),
-    ("other-company", "Other Company", "sk_test_other_company_local_only"),
+    ("demo-company", "Demo Company", "chk_demo_company_local_only"),
+    ("other-company", "Other Company", "chk_other_company_local_only"),
 ]
 
 

@@ -115,7 +115,7 @@ Every API response is unchanged, because the composed destination equals the old
 cp var/callhub.db var/contract-test.db
 sqlite3 var/contract-test.db "ALTER TABLE call_sessions DROP COLUMN destination;"
 CALLHUB_DB_PATH=var/contract-test.db CALLHUB_WORKERS=0 ./lab serve --port 8081
-curl -s "localhost:8081/v1/call-sessions?limit=1" -H "Authorization: Bearer sk_test_demo_company_local_only"
+curl -s "localhost:8081/v1/call-sessions?limit=1" -H "Authorization: Bearer chk_demo_company_local_only"
 ```
 
 The old code answers `500 internal_error`; the server log says `no such column: destination`. That is what "after the contract step, rollback is a forward fix" means in practice. Delete the copy afterwards: `rm var/contract-test.db*`.

@@ -77,7 +77,7 @@ CALLHUB_PROVIDER_URL=http://127.0.0.1:8082 ./lab serve
 
 ```bash
 curl -s -X POST localhost:8082/admin/faults -d '{"mode": "hang"}'
-curl -s -X POST localhost:8080/v1/call-sessions -H "Authorization: Bearer sk_test_demo_company_local_only" -d '{"destination": "+15551234567"}'
+curl -s -X POST localhost:8080/v1/call-sessions -H "Authorization: Bearer chk_demo_company_local_only" -d '{"destination": "+15551234567"}'
 curl -s localhost:8080/metrics
 curl -s localhost:8080/debug/threads
 ```

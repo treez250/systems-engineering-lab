@@ -26,7 +26,7 @@ import uuid
 from collections import Counter
 from urllib.parse import urlsplit
 
-DEFAULT_KEY = "sk_test_demo_company_local_only"
+DEFAULT_KEY = "chk_demo_company_local_only"
 DESTINATIONS = ["+15551234567", "+18005550100", "+442071234567", "queue:sales", "queue:support", "sip:alice@partner.example"]
 
 

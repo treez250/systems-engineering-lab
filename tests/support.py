@@ -27,8 +27,8 @@ from callhub.app import App  # noqa: E402
 from callhub.platform.config import Settings  # noqa: E402
 from callhub.platform.http import serve_in_thread  # noqa: E402
 
-DEMO_KEY = "sk_test_demo_company_local_only"
-OTHER_KEY = "sk_test_other_company_local_only"
+DEMO_KEY = "chk_demo_company_local_only"
+OTHER_KEY = "chk_other_company_local_only"
 
 
 @dataclass

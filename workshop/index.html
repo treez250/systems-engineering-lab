@@ -351,13 +351,13 @@ git switch -c module-01-api-design</code></pre></div>
 <p>You should see <code>CallHub listening on http://127.0.0.1:8080</code>.</p>
 <p>Terminal 2, create a call:</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code data-lang="bash">curl -s -X POST http://127.0.0.1:8080/v1/call-sessions \
-  -H &quot;Authorization: Bearer sk_test_demo_company_local_only&quot; \
+  -H &quot;Authorization: Bearer chk_demo_company_local_only&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;destination&quot;: &quot;queue:demo-queue&quot;}&#x27;</code></pre></div>
 <p>You get a <code>call_session</code> with <code>&quot;status&quot;: &quot;queued&quot;</code>. Within a second the dialer moves it to <code>ringing</code>. Fetch it again with <code>GET /v1/call-sessions/&lt;id&gt;</code> to see that.</p>
 <p>Now try to act as another customer:</p>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code data-lang="bash">curl -s -X POST http://127.0.0.1:8080/v1/call-sessions \
-  -H &quot;Authorization: Bearer sk_test_demo_company_local_only&quot; \
+  -H &quot;Authorization: Bearer chk_demo_company_local_only&quot; \
   -H &quot;Content-Type: application/json&quot; \
   -d &#x27;{&quot;destination&quot;: &quot;queue:demo-queue&quot;, &quot;tenant_id&quot;: &quot;other-company&quot;}&#x27;</code></pre></div>
 <p>You get <code>400 parameter_unknown</code> with <code>&quot;param&quot;: &quot;tenant_id&quot;</code>. The tenant always comes from the key.</p>
@@ -1281,7 +1281,7 @@ python3 labs/06-chaos/experiment.py lost-responses</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code data-lang="bash">./lab fake-provider --port 8082</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code data-lang="bash">CALLHUB_PROVIDER_URL=http://127.0.0.1:8082 ./lab serve</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code data-lang="bash">curl -s -X POST localhost:8082/admin/faults -d &#x27;{&quot;mode&quot;: &quot;hang&quot;}&#x27;
-curl -s -X POST localhost:8080/v1/call-sessions -H &quot;Authorization: Bearer sk_test_demo_company_local_only&quot; -d &#x27;{&quot;destination&quot;: &quot;+15551234567&quot;}&#x27;
+curl -s -X POST localhost:8080/v1/call-sessions -H &quot;Authorization: Bearer chk_demo_company_local_only&quot; -d &#x27;{&quot;destination&quot;: &quot;+15551234567&quot;}&#x27;
 curl -s localhost:8080/metrics
 curl -s localhost:8080/debug/threads</code></pre></div>
 <p>In <code>/metrics</code>, <code>dialer_last_tick</code> stops moving. In the thread dump, the <code>dialer</code> thread ends in <code>socket.py ... readinto</code>: it is waiting for bytes that will never come.</p>
@@ -1655,7 +1655,7 @@ python3 labs/08-migration/backfill.py verify</code></pre></div>
 <div class="code"><button class="copy" type="button">Copy</button><pre><code data-lang="bash">cp var/callhub.db var/contract-test.db
 sqlite3 var/contract-test.db &quot;ALTER TABLE call_sessions DROP COLUMN destination;&quot;
 CALLHUB_DB_PATH=var/contract-test.db CALLHUB_WORKERS=0 ./lab serve --port 8081
-curl -s &quot;localhost:8081/v1/call-sessions?limit=1&quot; -H &quot;Authorization: Bearer sk_test_demo_company_local_only&quot;</code></pre></div>
+curl -s &quot;localhost:8081/v1/call-sessions?limit=1&quot; -H &quot;Authorization: Bearer chk_demo_company_local_only&quot;</code></pre></div>
 <p>The old code answers <code>500 internal_error</code>; the server log says <code>no such column: destination</code>. That is what "after the contract step, rollback is a forward fix" means in practice. Delete the copy afterwards: <code>rm var/contract-test.db*</code>.</p>
 <p>Answer in <code>results/08-live-migrations.md</code>:</p>
 <ol><li>What is the latest step at which rollback is a flag flip, and why?</li><li>The slowest batch took 156 ms. What did a writer that arrived during it experience? How would you make that smaller?</li><li>What would go wrong if <code>backfill_batch</code> updated rows without <code>WHERE destination_type IS NULL</code>?</li></ol>

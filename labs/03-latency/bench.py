@@ -96,7 +96,7 @@ def run(quick: bool) -> list[dict]:
         server, _ = serve_in_thread(app)
         port = server.server_address[1]
         conn = http.client.HTTPConnection("127.0.0.1", port)
-        auth = {"Authorization": "Bearer sk_test_demo_company_local_only", "Content-Type": "application/json"}
+        auth = {"Authorization": "Bearer chk_demo_company_local_only", "Content-Type": "application/json"}
 
         def get_health():
             conn.request("GET", "/healthz")

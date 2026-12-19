@@ -7,7 +7,7 @@ Base URL when running locally: `http://127.0.0.1:8080`. All requests and respons
 Send your API key as a bearer token. The key decides the tenant; a request body can never choose one.
 
 ```text
-Authorization: Bearer sk_test_demo_company_local_only
+Authorization: Bearer chk_demo_company_local_only
 ```
 
 The two demo keys are local test keys created by `./lab setup`. They are not secrets.

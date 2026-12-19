@@ -47,7 +47,7 @@ class CallSessionApiTest(unittest.TestCase):
     def test_invalid_json(self):
         import http.client
         conn = http.client.HTTPConnection("127.0.0.1", self.lab.port)
-        conn.request("POST", "/v1/call-sessions", body=b"{nope", headers={"Authorization": "Bearer sk_test_demo_company_local_only"})
+        conn.request("POST", "/v1/call-sessions", body=b"{nope", headers={"Authorization": "Bearer chk_demo_company_local_only"})
         response = conn.getresponse()
         self.assertEqual(response.status, 400)
         self.assertIn(b"invalid_json", response.read())
@@ -63,7 +63,7 @@ class CallSessionApiTest(unittest.TestCase):
 
     def test_authentication(self):
         self.assertEqual(self.lab.call("GET", "/v1/call-sessions", key=None).error_code, "missing_api_key")
-        self.assertEqual(self.lab.call("GET", "/v1/call-sessions", key="sk_wrong").error_code, "invalid_api_key")
+        self.assertEqual(self.lab.call("GET", "/v1/call-sessions", key="chk_wrong").error_code, "invalid_api_key")
 
     def test_tenants_cannot_see_each_other(self):
         session = self.create().body

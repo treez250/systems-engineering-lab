@@ -101,6 +101,10 @@ Each finished module becomes one pull request: problem, change, verification, li
 | 11 | | | |
 | 12 | | | |
 
+## Author and license
+
+By Rob Treese ([@treez250](https://github.com/treez250)). MIT license: see [LICENSE](LICENSE).
+
 ## Credits
 
 The modules are inspired by public engineering writing from Stripe, Shopify, Figma, Google, Netflix, Cloudflare, Discord, WhatsApp, Zerodha, 37signals and Tailscale, and by Jeff Dean's latency numbers. Each module links its sources. This project is not affiliated with any of them. All code, exercises and numbers here are original.

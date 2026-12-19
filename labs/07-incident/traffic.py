@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-KEY = "sk_test_demo_company_local_only"
+KEY = "chk_demo_company_local_only"
 PBX_USERS = ["frontdeskreceptionmain", "warehousedispatchnight", "afterhoursnurselinepager", "billingescalationsteam", "conferenceroomnorthwing"]
 
 

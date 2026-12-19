@@ -15,7 +15,7 @@ import time
 import uuid
 from collections import Counter
 
-KEY = "sk_test_demo_company_local_only"
+KEY = "chk_demo_company_local_only"
 
 
 def create(port: int, idempotency_key: str, marker: str):
