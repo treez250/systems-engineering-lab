@@ -48,6 +48,8 @@ MODULES = [
      "Relay first, then a direct path through two NATs", "Direct in 384 ms, relay as fallback"),
     ("13", "13-databases", "Choosing a database: the right store for each question", "Designing Data-Intensive Applications", "",
      "Search, graph, rollup, cache and vector stores, measured", "Keyword search finds 40%; vectors find the rest"),
+    ('14', '14-storage-engine', 'Inside a database: logs, indexes, B-trees and LSM trees', 'Designing Data-Intensive Applications, Bitcask', "",
+     'A crash-safe key-value store with compaction; an SSTable', 'Survives a torn write; compaction 3.84 MB to 2.29 MB'),
 ]
 sys.path.insert(0, str(ROOT / "tools"))
 import timing  # noqa: E402

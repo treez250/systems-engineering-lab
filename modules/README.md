@@ -16,3 +16,4 @@
 | 11 | Cloud costs | 4 hours | [study](11-cloud-costs/README.md) | [lab](11-cloud-costs/lab.md) | [review](11-cloud-costs/review.md) | [solution](11-cloud-costs/solution.md) |
 | 12 | NAT traversal | 5 hours | [study](12-tailscale/README.md) | [lab](12-tailscale/lab.md) | [review](12-tailscale/review.md) | [solution](12-tailscale/solution.md) |
 | 13 | Choosing a database | 5 hours | [study](13-databases/README.md), [field guide](13-databases/field-guide.md) | [lab](13-databases/lab.md) | [review](13-databases/review.md) | [solution](13-databases/solution.md) |
+| 14 | Inside a database | 5 and a half hours | [study](14-storage-engine/README.md) | [lab](14-storage-engine/lab.md) | [review](14-storage-engine/review.md) | [solution](14-storage-engine/solution.md) |

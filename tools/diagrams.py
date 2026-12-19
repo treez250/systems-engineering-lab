@@ -380,6 +380,32 @@ def m13() -> Diagram:
     return d
 
 
+def m14() -> Diagram:
+    d = Diagram(300, "Three ways to store and find data")
+    d.group(10, 14, 240, 270, "Log + hash index (this lab)")
+    d.box("hash", 30, 50, 200, 50, "In memory: key -> offset", "every key in RAM")
+    d.box("log", 30, 150, 200, 56, "Append-only file", "a=1 | b=2 | a=3 | b=deleted", "hot")
+    d.arrow("hash", "log", "one seek", sides=("b", "t"), label_xy=(170, 132))
+    d.text(30, 240, "Fast writes and point reads.", "dg-s")
+    d.text(30, 258, "No ranges. Compaction drops garbage.", "dg-s")
+    d.group(260, 14, 240, 270, "B-tree (Postgres, SQL Server)")
+    d.box("root", 330, 50, 100, 40, "root page", "")
+    d.box("l1", 275, 130, 100, 40, "page a-m", "")
+    d.box("l2", 385, 130, 100, 40, "page n-z", "")
+    d.arrow("root", "l1", "", sides=("b", "t"))
+    d.arrow("root", "l2", "", sides=("b", "t"))
+    d.box("wal", 280, 195, 200, 40, "write-ahead log first", "")
+    d.text(280, 258, "Good reads, ranges, transactions.", "dg-s")
+    d.group(510, 14, 240, 270, "LSM tree (RocksDB, Cassandra)")
+    d.box("mem", 530, 50, 200, 40, "memtable (sorted, RAM)", "")
+    d.box("sst1", 530, 110, 200, 36, "SSTable, newest", "")
+    d.box("sst2", 530, 156, 200, 36, "SSTable, older", "")
+    d.arrow("mem", "sst1", "flush", sides=("b", "t"), label_xy=(700, 104))
+    d.box("merge", 530, 202, 200, 36, "compaction merges", "", "hot")
+    d.text(530, 258, "Huge writes; reads check files.", "dg-s")
+    return d
+
+
 DIAGRAMS = {
     "docs/architecture/callhub.svg": overview,
     "modules/01-api-design/diagram.svg": m01,
@@ -395,6 +421,7 @@ DIAGRAMS = {
     "modules/11-cloud-costs/diagram.svg": m11,
     "modules/12-tailscale/diagram.svg": m12,
     "modules/13-databases/diagram.svg": m13,
+    "modules/14-storage-engine/diagram.svg": m14,
 }
 
 
